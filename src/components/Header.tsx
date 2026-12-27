@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { signOut } from '@/lib/auth';
 import { useToast } from '@/components/ui/use-toast';
-import { GoGear } from "react-icons/go";
+import { GoGear, GoSignOut } from "react-icons/go";
 import { GiCrownedHeart, GiNestedHearts, GiHeartKey, GiTiedScroll } from "react-icons/gi";
 import { cn } from '@/lib/utils';
 import { useUnreadCounts } from '@/hooks/useUnreadCounts';
@@ -52,7 +52,7 @@ const Header = () => {
       <Button
         variant="ghost"
         className={cn(
-          "flex flex-col items-center gap-1 h-auto py-2 px-3",
+          "flex flex-col items-center gap-1 h-auto py-2 px-1.5 sm:px-3",
           "hover:bg-accent hover:text-accent-foreground",
           "sm:flex-row sm:gap-2"
         )}
@@ -78,12 +78,12 @@ const Header = () => {
 
   return (
     <div className="w-full border-b">
-      <div className="flex flex-col sm:flex-row justify-between items-center py-4 px-4 sm:px-6 lg:px-8 gap-4">
+      <div className="flex justify-between items-center py-2 sm:py-4 px-3 sm:px-6 lg:px-8 gap-2 sm:gap-4">
         <div className="cursor-pointer" onClick={() => router.push("/")}>
           <Logo />
         </div>
         
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-1">
+        <div className="flex items-center justify-end sm:gap-1">
           {isLoggedIn && (
             <NavButton 
               href="/messages"
@@ -106,10 +106,13 @@ const Header = () => {
                 icon={GoGear}
                 label="Settings"
               />
-              <Button 
-                onClick={handleSignOut} 
+              <div className="sm:hidden">
+                <NavButton icon={GoSignOut} label="Sign Out" onClick={handleSignOut} />
+              </div>
+              <Button
+                onClick={handleSignOut}
                 variant="outline"
-                className="w-full sm:w-auto"
+                className="hidden sm:inline-flex"
               >
                 Sign Out
               </Button>
@@ -119,7 +122,7 @@ const Header = () => {
               {!isAuthPage && (
                 <Button 
                   onClick={() => router.push("/auth")} 
-                  className="w-full sm:w-auto bg-rose-500 hover:bg-rose-600 text-white"
+                  className="ml-1 bg-rose-500 hover:bg-rose-600 text-white"
                 >
                   Sign In/Register
                 </Button>

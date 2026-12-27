@@ -1,48 +1,53 @@
-import { Check } from "lucide-react";
+import { FamilyCrest } from "@/components/FamilyCrest";
 import { ProfilePhoto, fullName } from "@/components/ProfilePhoto";
-import type { RankedProfile } from "@/lib/profileFilters";
+import type { FilterItem, RankedProfile } from "@/lib/profileFilters";
+import { cardFacts } from "@/lib/profileView";
+import { cn } from "@/lib/utils";
 
-// Browse results: a photo list on phones, a photo grid on wider screens.
-export function ProfileGrid({
-  people,
-  onOpen,
-}: {
-  people: RankedProfile<any>[];
-  onOpen: (id: string) => void;
-}) {
+// Browse results: large portraits, or the family crest for a patriarch.
+export function ProfileGrid({ people, items, onOpen }: { people: RankedProfile<any>[]; items: FilterItem[]; onOpen: (id: string) => void }) {
   return (
-    <ul className="divide-y sm:grid sm:grid-cols-[repeat(auto-fill,minmax(210px,1fr))] sm:gap-x-5 sm:gap-y-7 sm:divide-y-0">
-      {people.map(({ profile, matched }) => (
-        <li key={profile.id}>
-          <button
-            type="button"
-            onClick={() => onOpen(profile.id)}
-            className="flex w-full items-center gap-4 rounded-2xl py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 sm:block sm:py-0"
-          >
-            <ProfilePhoto
-              person={profile}
-              className="h-20 w-20 rounded-2xl text-2xl sm:mb-2.5 sm:aspect-square sm:h-auto sm:w-full sm:text-5xl"
-            />
-            <span className="block min-w-0">
-              <span className="block break-words text-[17px] font-semibold">
-                {fullName(profile)}
-                {profile.age ? `, ${profile.age}` : ""}
-              </span>
-              <span className="block text-sm text-muted-foreground">{profile.location}</span>
-              {matched.length > 0 && (
-                <span className="mt-0.5 flex flex-wrap gap-x-3 text-sm text-rose-700">
-                  {matched.map((label) => (
-                    <span key={label} className="inline-flex items-center gap-1">
-                      <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                      {label}
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] sm:gap-5">
+      {people.map(({ profile }) => {
+        const patriarch = profile.type === "patriarch";
+        return (
+          <li key={profile.id} className="min-w-0">
+            <button
+              type="button"
+              onClick={() => onOpen(profile.id)}
+              className="flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white text-left shadow-md shadow-stone-900/10 transition-shadow hover:shadow-xl hover:shadow-stone-900/15 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-500"
+            >
+              {patriarch ? (
+                <span className="flex aspect-[1/1.08] w-full shrink-0 items-center justify-center bg-[#4c0519] p-3 sm:p-5">
+                  <FamilyCrest profile={profile} onDark className="w-full [&>p]:hidden" />
+                </span>
+              ) : (
+                <ProfilePhoto person={profile} className="aspect-[1/1.08] w-full text-5xl sm:text-6xl" />
+              )}
+              <span className="block w-full p-3 sm:p-4">
+                <span className="block break-words text-lg font-bold leading-tight tracking-tight sm:text-[22px]">
+                  {patriarch ? `The ${profile.last_name} family` : fullName({ first_name: profile.first_name })}
+                  {!patriarch && profile.age ? `, ${profile.age}` : ""}
+                </span>
+                {patriarch && (
+                  <span className="mt-1 block text-[15px] text-stone-600">
+                    {profile.first_name}&apos;s daughter{profile.age ? `, ${profile.age}` : ""}
+                  </span>
+                )}
+                {profile.location && <span className="mt-0.5 block break-words text-[15px] text-stone-600">{profile.location}</span>}
+                <span className="mt-2.5 flex flex-wrap gap-1.5">
+                  {cardFacts(profile, items).map(({ text, match }) => (
+                    <span key={text} className={cn("max-w-full break-words rounded-lg px-2 py-1 text-sm leading-tight", match ? "bg-rose-100 font-semibold text-rose-800" : "bg-stone-100 font-medium")}>
+                      {match && <span className="sr-only">Matches: </span>}
+                      {text}
                     </span>
                   ))}
                 </span>
-              )}
-            </span>
-          </button>
-        </li>
-      ))}
+              </span>
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 }
