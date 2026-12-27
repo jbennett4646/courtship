@@ -6,6 +6,13 @@ const config = {
   darkMode: ["selector", 'class'],
   theme: {
   	extend: {
+  		// Gentler than Tailwind's own: Alegreya Sans is already narrow.
+  		letterSpacing: {
+  			tight: '-0.01em',
+  		},
+  		fontFamily: {
+  			sans: ['"Courtingly Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+  		},
   		colors: {
   			primary: {
   				'100': '#e6f5e6',
