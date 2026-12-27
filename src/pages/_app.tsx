@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import Footer from '@/components/Footer';
 
-export default function App({ Component, pageProps }: AppProps) {
+export default function App({ Component, pageProps, router }: AppProps) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -33,7 +33,8 @@ export default function App({ Component, pageProps }: AppProps) {
       </Head>
       <div className="min-h-screen flex flex-col">
         <Component {...pageProps} />
-        <Footer />
+        {/* Sign-up fills the whole screen. */}
+        {!router.pathname.startsWith('/join') && <Footer />}
         <Toaster />
       </div>
     </>

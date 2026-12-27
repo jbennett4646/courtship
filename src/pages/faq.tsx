@@ -24,7 +24,7 @@ export default function FAQPage() {
           <AccordionItem value="item-2">
             <AccordionTrigger>How do I sign up for Courtingly?</AccordionTrigger>
             <AccordionContent>
-              You can sign up by creating an account and confirming your email. Once your account is verified, you can join the realm by completing a detailed questionnaire that aligns with your role: Knights (for men), Ladies (for women), Patriarchs (for fathers).
+              You can sign up by creating an account and confirming your email. Once your account is verified, you can join the realm by answering a few questions for your role: Knights (for men), Ladies (for women), Patriarchs (for fathers).
             </AccordionContent>
           </AccordionItem>
 
@@ -67,8 +67,9 @@ export default function FAQPage() {
           <AccordionItem value="item-7">
             <AccordionTrigger>What information is required to create a profile?</AccordionTrigger>
             <AccordionContent>
-              You will be asked about your faith, family values, interests, skills, and preferences for a spouse. Men (Knights), 
-              women (Ladies) and fathers (Patriarchs) will have unique profile questions tailored to their roles.
+              To join, we ask for your name, age, location, race, hair and eye color, church and denomination, and your height if 
+              you are a Knight or Lady. Patriarchs answer for their daughter. Everything else, such as your photo, values, skills and hopes for 
+              marriage, is optional and can be added in Settings.
             </AccordionContent>
           </AccordionItem>
 

@@ -1,4 +1,4 @@
-// Shared checks for the signup questionnaires and the Settings page.
+// Shared checks for sign-up and the Settings page.
 
 export type ProfileType = "knight" | "lady" | "patriarch";
 
@@ -10,61 +10,42 @@ const NAMES: [string, string][] = [
   ["last_name", "Last name"],
 ];
 const BASICS: [string, string][] = [
-  ["race", "Race"],
   ["age", "Age"],
   ["location", "Location"],
   ["church", "Church"],
   ["denomination", "Denomination"],
+  ["race", "Race"],
+  ["hair_color", "Hair color"],
+  ["eye_color", "Eye color"],
 ];
 
 // Questions that must be answered to join, in the words shown to the person.
+// Everything else can be skipped and answered later in Settings. The database
+// itself only insists on the profile type.
 const REQUIRED: Record<ProfileType, [string, string][]> = {
-  knight: [
-    ...NAMES,
-    ...BASICS,
-    ["height", "Height"],
-    ["knight_career", "Career"],
-    ["baptized", "Baptism"],
-    ["virtue_status", "Virtue"],
-    ["physical_appearance_importance", "Physical appearance"],
-    ["piercings", "Piercings"],
-    ["pornography_consumption", "Pornography"],
-    ["marital_headship", "Marital headship"],
-    ["work_preference", "Wife working outside the home"],
-  ],
-  lady: [
-    ...NAMES,
-    ...BASICS,
-    ["wears_dresses", "Dresses and skirts"],
-    ["physical_appearance_importance", "Physical appearance"],
-    ["homemaker_importance", "Being a homemaker"],
-    ["homeschooling_preference", "Homeschooling"],
-    ["baptized", "Baptism"],
-    ["marital_headship", "Marital headship"],
-    ["work_preference", "Working outside the home"],
-    ["daycare_preference", "Daycare"],
-    ["chastity_preference", "Chastity"],
-  ],
+  knight: [...NAMES, ...BASICS, ["height", "Height"]],
+  lady: [...NAMES, ...BASICS, ["height", "Height"]],
   patriarch: [
-    ["first_name", "Patriarch name"],
+    ["first_name", "First name"],
     ["last_name", "Family name"],
     ["location", "Location"],
     ["church", "Church"],
     ["denomination", "Denomination"],
-    ["race", "Daughter's race"],
-    ["age", "Daughter's age"],
-    ["hair_color", "Daughter's hair color"],
-    ["eye_color", "Daughter's eye color"],
-    ["college_education", "Daughter's college education"],
-    ["profile_image", "Profile image"],
+    ["age", "Her age"],
+    ["race", "Her race"],
+    ["hair_color", "Her hair color"],
+    ["eye_color", "Her eye color"],
   ],
 };
 
 const isBlank = (v: unknown) =>
   v === undefined || v === null || String(v).trim() === "";
 
-export const missingAnswers = (type: ProfileType, data: any): string[] =>
-  REQUIRED[type].filter(([key]) => isBlank(data?.[key])).map(([, label]) => label);
+// Give `only` to check some of the questions, such as those on one page.
+export const missingAnswers = (type: ProfileType, data: any, only?: string[]): string[] =>
+  REQUIRED[type]
+    .filter(([key]) => (!only || only.includes(key)) && isBlank(data?.[key]))
+    .map(([, label]) => label);
 
 // Null when the age is fine, otherwise what to tell the person.
 export const ageProblem = (age: unknown): string | null => {

@@ -1,11 +1,27 @@
 import React, { useEffect } from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
-import Header from "@/components/Header";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { GiGriffinShield, GiBroadsword, GiTiara } from "react-icons/gi";
+import Link from "next/link";
+import { FamilyCrest } from "@/components/FamilyCrest";
+import { Envelope, Helmet } from "@/components/join/art";
+import { Fonts } from "@/components/join/shared";
 import { supabase } from "@/lib/supabase";
+import { cn } from "@/lib/utils";
+
+const SampleCrest = ({ className }: { className?: string }) => (
+  <span className={cn("flex w-[40%] items-end lg:w-[78%]", className)}>
+    <FamilyCrest
+      className="w-full"
+      profile={{ last_name: "Faith", eye_color: "Blue", hair_color: "Blonde", skills: ["Homeschooling", "Singing", "Childcare"], courtship_involvement: "Active" }}
+    />
+  </span>
+);
+
+const ROLES = [
+  { type: "lady", name: "A lady", about: "Hoping to be courted with grace", colors: "bg-[#ffd9de] text-[#4c0519]", Art: Envelope },
+  { type: "knight", name: "A knight", about: "Ready to pursue with honor", colors: "bg-[#9bd1ff]", Art: Helmet },
+  { type: "patriarch", name: "A patriarch", about: "Guiding a daughter toward marriage", colors: "bg-[#4c0519] text-white", Art: SampleCrest },
+];
 
 export default function Join() {
   const router = useRouter();
@@ -48,78 +64,36 @@ export default function Join() {
     };
   }, [router]);
 
-  const handleChoice = (type: "lady" | "knight" | "patriarch") => {
-    router.push(`/join/${type}`);
-  };
-
   return (
     <>
       <Head>
-        <title>Answer the Call of Your Station | Courtingly</title>
-        <meta name="description" content="Select thy station within the realm" />
+        <title>Who is joining us? | Courtingly</title>
+        <meta name="description" content="Join Courtingly as a lady, a knight or a patriarch" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
-      <div className="bg-background min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 flex flex-col items-center justify-center p-4">
-          <div className="max-w-3xl w-full text-center mb-8">
-            <h1 className="text-4xl font-bold mb-4">Answer the Call of Your Station</h1>
-            <p className="text-muted-foreground">Select thy station within the realm to embark upon this sacred journey</p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-6 w-full max-w-5xl">
-            <Card className="group hover:border-primary transition-colors cursor-pointer flex" onClick={() => handleChoice("lady")}>
-              <CardContent className="p-6 flex flex-col items-center justify-between w-full min-h-[320px]">
-                <div className="flex flex-col items-center">
-                  <div className="mb-4 p-4 rounded-full bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                    <GiTiara className="w-12 h-12 text-primary" />
-                  </div>
-                  <h2 className="text-2xl font-semibold mb-2 text-center">Lady of Virtue</h2>
-                  <p className="text-muted-foreground text-center">
-                    For women who desire to be courted with grace and dignity.
-                  </p>
-                </div>
-                <Button className="w-full mt-4" onClick={() => handleChoice("lady")}>
-                  Step into Thy Role as a Lady
-                </Button>
-              </CardContent>
-            </Card>
-
-            <Card className="group hover:border-primary transition-colors cursor-pointer flex" onClick={() => handleChoice("knight")}>
-              <CardContent className="p-6 flex flex-col items-center justify-between w-full min-h-[320px]">
-                <div className="flex flex-col items-center">
-                  <div className="mb-4 p-4 rounded-full bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                    <GiBroadsword className="w-12 h-12 text-primary" />
-                  </div>
-                  <h2 className="text-2xl font-semibold mb-2 text-center">Knight of Valor</h2>
-                  <p className="text-muted-foreground text-center">
-                    For men who aspire to pursue with honor and valor.
-                  </p>
-                </div>
-                <Button className="w-full mt-4" onClick={() => handleChoice("knight")}>
-                  Take Up Thy Quest as a Knight
-                </Button>
-              </CardContent>
-            </Card>
-
-            <Card className="group hover:border-primary transition-colors cursor-pointer flex" onClick={() => handleChoice("patriarch")}>
-              <CardContent className="p-6 flex flex-col items-center justify-between w-full min-h-[320px]">
-                <div className="flex flex-col items-center">
-                  <div className="mb-4 p-4 rounded-full bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                    <GiGriffinShield className="w-12 h-12 text-primary" />
-                  </div>
-                  <h2 className="text-2xl font-semibold mb-2 text-center">Patriarch of the Household</h2>
-                  <p className="text-muted-foreground text-center">
-                    For fathers who seek to uphold their family's legacy and guide their fair daughters toward noble unions.
-                  </p>
-                </div>
-                <Button className="w-full mt-4" onClick={() => handleChoice("patriarch")}>
-                  Claim Thy Mantle as a Patriarch
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-        </main>
-      </div>
+      <Fonts families="family=Figtree:wght@400;500;600;700" />
+      <main className="flex min-h-[100dvh] flex-col bg-white text-stone-900 [font-family:Figtree,system-ui,sans-serif]">
+        <div className="flex items-center justify-between gap-4 px-6 py-5 lg:px-8">
+          <h1 className="text-[30px] font-bold leading-tight tracking-tight lg:text-[44px]">Who is joining us?</h1>
+          <Link href="/" className="shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="Courtingly home" className="h-7 lg:h-11" />
+          </Link>
+        </div>
+        <div className="flex flex-1 flex-col lg:flex-row">
+          {ROLES.map(({ type, name, about, colors, Art }) => (
+            <Link
+              key={type}
+              href={`/join/${type}`}
+              className={cn("relative min-h-[180px] flex-1 overflow-hidden px-7 py-6 focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-stone-900", colors)}
+            >
+              <span className="block text-[36px] font-bold leading-none tracking-tight">{name}</span>
+              <span className="mt-2.5 block max-w-[135px] text-[19px] leading-snug lg:max-w-[230px]">{about}</span>
+              <Art className="absolute bottom-[7%] right-[6%] h-[72%] max-w-[50%] lg:h-[62%] lg:max-w-[86%]" />
+            </Link>
+          ))}
+        </div>
+      </main>
     </>
   );
 }
