@@ -16,57 +16,30 @@ export default function Join() {
       const { data: { session } } = await supabase.auth.getSession();
       
       if (!session) {
-        console.log('No session found, redirecting to auth');
         router.push('/auth');
         return;
       }
 
-      console.log('Session found, checking for profile');
 
       // Check if user already has a profile
-      const { data: profile, error } = await supabase
+      const { data: profile } = await supabase
         .from('profiles')
         .select('type')
         .eq('id', session.user.id)
         .maybeSingle(); // Using maybeSingle instead of single to handle no results case
 
-      console.log('Profile check result:', { profile, error });
 
       if (profile?.type) {
-        console.log('Profile found, redirecting to settings');
         router.push('/settings');
-      } else {
-        console.log('No profile found, staying on join page');
       }
     };
 
     checkAuthAndProfile();
 
-    // Set up auth state listener
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log('Auth state changed:', event);
-      
-      if (!session) {
-        console.log('No session in state change, redirecting to auth');
-        router.push('/auth');
-        return;
-      }
-
-      // Check profile on auth state change as well
-      const { data: profile, error } = await supabase
-        .from('profiles')
-        .select('type')
-        .eq('id', session.user.id)
-        .maybeSingle();
-
-      console.log('Profile check on state change:', { profile, error });
-
-      if (profile?.type) {
-        console.log('Profile found on state change, redirecting to settings');
-        router.push('/settings');
-      } else {
-        console.log('No profile found on state change, staying on join page');
-      }
+    // Keep this callback simple: asking Supabase anything from inside it
+    // freezes every later request until the page is refreshed.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') router.push('/auth');
     });
 
     // Cleanup subscription on unmount
@@ -85,7 +58,6 @@ export default function Join() {
         <title>Answer the Call of Your Station | Courtingly</title>
         <meta name="description" content="Select thy station within the realm" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
       </Head>
       <div className="bg-background min-h-screen flex flex-col">
         <Header />

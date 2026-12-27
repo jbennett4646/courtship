@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/use-toast';
+import { ageProblem, careerPreference, cleanProfile, countProblem } from '@/lib/profileRules';
 import { ImageUpload } from '@/components/ImageUpload';
 import { DeleteProfileDialog } from '@/components/DeleteProfileDialog';
 
@@ -157,6 +158,7 @@ export default function SettingsNew() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
   const [profile, setProfile] = useState<any>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -170,10 +172,17 @@ export default function SettingsNew() {
         .from('profiles')
         .select('*')
         .eq('id', session.user.id)
-        .single();
+        .maybeSingle();
 
       if (error) {
         console.error('Error fetching profile:', error);
+        setLoadFailed(true);
+        return;
+      }
+
+      // Signed in, but the questionnaire was never finished.
+      if (!data) {
+        router.push('/join');
         return;
       }
 
@@ -190,7 +199,14 @@ export default function SettingsNew() {
         <Header />
         <div className="container mx-auto px-4 py-8">
           <div className="flex justify-center items-center min-h-[50vh]">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-rose-500" />
+            {loadFailed ? (
+              <div className="text-center space-y-4">
+                <p>Your settings couldn't load.</p>
+                <Button onClick={() => window.location.reload()}>Try again</Button>
+              </div>
+            ) : (
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-rose-500" />
+            )}
           </div>
         </div>
       </div>
@@ -221,7 +237,7 @@ export default function SettingsNew() {
                       id="first_name"
                       value={profile?.first_name || ''}
                       placeholder="Your first name"
-                      onChange={(e) => setProfile({ ...profile, first_name: e.target.value })}
+                      onChange={(e) => setProfile((p: any) => ({ ...p, first_name: e.target.value }))}
                     />
                   </div>
                   <div className="space-y-2">
@@ -230,7 +246,7 @@ export default function SettingsNew() {
                       id="last_name"
                       value={profile?.last_name || ''}
                       placeholder="Your last name"
-                      onChange={(e) => setProfile({ ...profile, last_name: e.target.value })}
+                      onChange={(e) => setProfile((p: any) => ({ ...p, last_name: e.target.value }))}
                     />
                   </div>
                 </div>
@@ -239,7 +255,7 @@ export default function SettingsNew() {
                     <Label htmlFor="race">Race</Label>
                     <Select
                       value={profile?.race || ''}
-                      onValueChange={(value) => setProfile({ ...profile, race: value })}
+                      onValueChange={(value) => setProfile((p: any) => ({ ...p, race: value }))}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select race" />
@@ -259,7 +275,7 @@ export default function SettingsNew() {
                       <Input
                         id="age"
                         value={profile?.age || ''}
-                        onChange={(e) => setProfile({ ...profile, age: e.target.value })}
+                        onChange={(e) => setProfile((p: any) => ({ ...p, age: e.target.value }))}
                         placeholder="Your age"
                         type="number"
                         min="18"
@@ -278,7 +294,7 @@ export default function SettingsNew() {
                 <Input
                   id="location"
                   value={profile?.location || ''}
-                  onChange={(e) => setProfile({ ...profile, location: e.target.value })}
+                  onChange={(e) => setProfile((p: any) => ({ ...p, location: e.target.value }))}
                   placeholder="Your location (e.g., City, State)"
                 />
               </div>
@@ -289,7 +305,7 @@ export default function SettingsNew() {
                   <Input
                     id="church"
                     value={profile?.church || ''}
-                    onChange={(e) => setProfile({ ...profile, church: e.target.value })}
+                    onChange={(e) => setProfile((p: any) => ({ ...p, church: e.target.value }))}
                     placeholder="Your church"
                   />
                 </div>
@@ -297,7 +313,7 @@ export default function SettingsNew() {
                   <Label htmlFor="denomination">Denomination</Label>
                   <Select
                     value={profile?.denomination || ''}
-                    onValueChange={(value) => setProfile({ ...profile, denomination: value })}
+                    onValueChange={(value) => setProfile((p: any) => ({ ...p, denomination: value }))}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Select denomination" />
@@ -324,7 +340,7 @@ export default function SettingsNew() {
                       <Label htmlFor="race">Race</Label>
                       <Select
                         value={profile?.race || ''}
-                        onValueChange={(value) => setProfile({ ...profile, race: value })}
+                        onValueChange={(value) => setProfile((p: any) => ({ ...p, race: value }))}
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Select race" />
@@ -343,7 +359,7 @@ export default function SettingsNew() {
                       <Input
                         id="age"
                         value={profile?.age || ''}
-                        onChange={(e) => setProfile({ ...profile, age: e.target.value })}
+                        onChange={(e) => setProfile((p: any) => ({ ...p, age: e.target.value }))}
                         placeholder="Your daughter's age"
                         type="number"
                         min="18"
@@ -360,7 +376,7 @@ export default function SettingsNew() {
                     <Label htmlFor="height">Height</Label>
                     <Select
                       value={profile?.height || ''}
-                      onValueChange={(value) => setProfile({ ...profile, height: value })}
+                      onValueChange={(value) => setProfile((p: any) => ({ ...p, height: value }))}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select your height" />
@@ -395,7 +411,7 @@ export default function SettingsNew() {
                     <Label htmlFor="body_type">Body Type</Label>
                     <Select
                       value={profile?.body_type || ''}
-                      onValueChange={(value) => setProfile({ ...profile, body_type: value })}
+                      onValueChange={(value) => setProfile((p: any) => ({ ...p, body_type: value }))}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select body type" />
@@ -420,7 +436,7 @@ export default function SettingsNew() {
                     <Label htmlFor="hair_color">Hair Color</Label>
                     <Select
                       value={profile?.hair_color || ''}
-                      onValueChange={(value) => setProfile({ ...profile, hair_color: value })}
+                      onValueChange={(value) => setProfile((p: any) => ({ ...p, hair_color: value }))}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select your hair color" />
@@ -445,7 +461,7 @@ export default function SettingsNew() {
                     <Label htmlFor="eye_color">Eye Color</Label>
                     <Select
                       value={profile?.eye_color || ''}
-                      onValueChange={(value) => setProfile({ ...profile, eye_color: value })}
+                      onValueChange={(value) => setProfile((p: any) => ({ ...p, eye_color: value }))}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select your eye color" />
@@ -475,7 +491,7 @@ export default function SettingsNew() {
                     <Label htmlFor="distinctive_features">Distinctive Features</Label>
                     <Select
                       value={profile?.distinctive_features || ''}
-                      onValueChange={(value) => setProfile({ ...profile, distinctive_features: value })}
+                      onValueChange={(value) => setProfile((p: any) => ({ ...p, distinctive_features: value }))}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select your distinctive feature" />
@@ -493,7 +509,7 @@ export default function SettingsNew() {
                     <Label htmlFor="college_education">College Education</Label>
                     <Select
                       value={profile?.college_education || ''}
-                      onValueChange={(value) => setProfile({ ...profile, college_education: value })}
+                      onValueChange={(value) => setProfile((p: any) => ({ ...p, college_education: value }))}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select your college education status" />
@@ -515,7 +531,7 @@ export default function SettingsNew() {
                     <Label htmlFor="college_education">College Education</Label>
                     <Select
                       value={profile?.college_education || ''}
-                      onValueChange={(value) => setProfile({ ...profile, college_education: value })}
+                      onValueChange={(value) => setProfile((p: any) => ({ ...p, college_education: value }))}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select your daughter's college education status" />
@@ -534,7 +550,7 @@ export default function SettingsNew() {
                     <Label htmlFor="dowry">Dowry</Label>
                     <Select
                       value={profile?.dowry || ''}
-                      onValueChange={(value) => setProfile({ ...profile, dowry: value })}
+                      onValueChange={(value) => setProfile((p: any) => ({ ...p, dowry: value }))}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select dowry arrangement" />
@@ -552,7 +568,7 @@ export default function SettingsNew() {
                     <Label htmlFor="desired_qualities">Desired Qualities in Suitors</Label>
                     <Select
                       value={profile?.desired_qualities || ''}
-                      onValueChange={(value) => setProfile({ ...profile, desired_qualities: value })}
+                      onValueChange={(value) => setProfile((p: any) => ({ ...p, desired_qualities: value }))}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select desired qualities" />
@@ -569,7 +585,7 @@ export default function SettingsNew() {
                     <Label htmlFor="preferred_age_range">Preferred Age Range for Suitors</Label>
                     <Select
                       value={profile?.preferred_age_range || ''}
-                      onValueChange={(value) => setProfile({ ...profile, preferred_age_range: value })}
+                      onValueChange={(value) => setProfile((p: any) => ({ ...p, preferred_age_range: value }))}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select preferred age range" />
@@ -584,14 +600,14 @@ export default function SettingsNew() {
                   <div className="space-y-2 mt-4">
                     <Label htmlFor="career_preference">Career Preference for Suitors</Label>
                     <Select
-                      value={profile?.career_preference || ''}
-                      onValueChange={(value) => setProfile({ ...profile, career_preference: value })}
+                      value={careerPreference(profile?.career_preference)}
+                      onValueChange={(value) => setProfile((p: any) => ({ ...p, career_preference: value }))}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select career preference" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Suitor must excel in a prestigious career (e.g., law, medicine, finance)">Suitor must excel in a prestigious career (e.g., law, medicine, finance)</SelectItem>
+                        <SelectItem value="Suitor must excel in a prestigious career">Suitor must excel in a prestigious career (e.g., law, medicine, finance)</SelectItem>
                         <SelectItem value="A stable job or career is essential">A stable job or career is essential</SelectItem>
                         <SelectItem value="A willingness to work hard and provide">A willingness to work hard and provide</SelectItem>
                       </SelectContent>
@@ -602,7 +618,7 @@ export default function SettingsNew() {
                     <Label htmlFor="education_preference">Education Preference for Suitors</Label>
                     <Select
                       value={profile?.education_preference || ''}
-                      onValueChange={(value) => setProfile({ ...profile, education_preference: value })}
+                      onValueChange={(value) => setProfile((p: any) => ({ ...p, education_preference: value }))}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select education preference" />
@@ -619,7 +635,7 @@ export default function SettingsNew() {
                     <Label htmlFor="denomination_preference">Denomination Preference for Suitors</Label>
                     <Select
                       value={profile?.denomination_preference || ''}
-                      onValueChange={(value) => setProfile({ ...profile, denomination_preference: value })}
+                      onValueChange={(value) => setProfile((p: any) => ({ ...p, denomination_preference: value }))}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select denomination preference" />
@@ -636,7 +652,7 @@ export default function SettingsNew() {
                     <Label htmlFor="courtship_involvement">Courtship Involvement Level</Label>
                     <Select
                       value={profile?.courtship_involvement || ''}
-                      onValueChange={(value) => setProfile({ ...profile, courtship_involvement: value })}
+                      onValueChange={(value) => setProfile((p: any) => ({ ...p, courtship_involvement: value }))}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select your level of involvement" />
@@ -654,7 +670,7 @@ export default function SettingsNew() {
                     <Textarea
                       id="bio"
                       value={profile?.bio || ''}
-                      onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
+                      onChange={(e) => setProfile((p: any) => ({ ...p, bio: e.target.value }))}
                       placeholder="Tell us about yourself..."
                       className="min-h-[150px]"
                     />
@@ -679,17 +695,10 @@ export default function SettingsNew() {
                       <div className="flex-1">
                         <ImageUpload
                           onUploadComplete={(url) => {
-                            setProfile({ ...profile, profile_image: url });
+                            setProfile((p: any) => ({ ...p, profile_image: url }));
                             toast({
                               title: 'Success',
                               description: 'Profile image uploaded successfully',
-                            });
-                          }}
-                          onError={(error) => {
-                            toast({
-                              title: 'Error',
-                              description: error.message,
-                              variant: 'destructive',
                             });
                           }}
                         />
@@ -705,7 +714,7 @@ export default function SettingsNew() {
                   <Input
                     id="knight_career"
                     value={profile?.knight_career || ''}
-                    onChange={(e) => setProfile({ ...profile, knight_career: e.target.value })}
+                    onChange={(e) => setProfile((p: any) => ({ ...p, knight_career: e.target.value }))}
                     placeholder="Your career"
                   />
                 </div>
@@ -726,7 +735,7 @@ export default function SettingsNew() {
                               const updatedValues = checked
                                 ? [...currentValues, value]
                                 : currentValues.filter((v) => v !== value);
-                              setProfile({ ...profile, traditional_values: updatedValues });
+                              setProfile((p: any) => ({ ...p, traditional_values: updatedValues }));
                             }}
                           />
                           <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
@@ -750,7 +759,7 @@ export default function SettingsNew() {
                               const updatedSkills = checked
                                 ? [...currentSkills, skill]
                                 : currentSkills.filter((s) => s !== skill);
-                              setProfile({ ...profile, skills: updatedSkills });
+                              setProfile((p: any) => ({ ...p, skills: updatedSkills }));
                             }}
                           />
                           <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
@@ -774,7 +783,7 @@ export default function SettingsNew() {
                               const updatedInterests = checked
                                 ? [...currentInterests, interest]
                                 : currentInterests.filter((i) => i !== interest);
-                              setProfile({ ...profile, interests: updatedInterests });
+                              setProfile((p: any) => ({ ...p, interests: updatedInterests }));
                             }}
                           />
                           <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
@@ -790,7 +799,7 @@ export default function SettingsNew() {
                     <Label htmlFor="baptized">Baptism Status</Label>
                     <Select
                       value={profile?.baptized || ''}
-                      onValueChange={(value) => setProfile({ ...profile, baptized: value })}
+                      onValueChange={(value) => setProfile((p: any) => ({ ...p, baptized: value }))}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select your baptism status" />
@@ -806,7 +815,7 @@ export default function SettingsNew() {
                     <Label htmlFor="virtue_status">Virtue Status</Label>
                     <Select
                       value={profile?.virtue_status || ''}
-                      onValueChange={(value) => setProfile({ ...profile, virtue_status: value })}
+                      onValueChange={(value) => setProfile((p: any) => ({ ...p, virtue_status: value }))}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select your virtue status" />
@@ -824,7 +833,7 @@ export default function SettingsNew() {
                         <Label htmlFor="chastity_preference">Chastity Preference</Label>
                         <Select
                           value={profile?.chastity_preference || ''}
-                          onValueChange={(value) => setProfile({ ...profile, chastity_preference: value })}
+                          onValueChange={(value) => setProfile((p: any) => ({ ...p, chastity_preference: value }))}
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select your chastity preference" />
@@ -840,7 +849,7 @@ export default function SettingsNew() {
                         <Label htmlFor="modesty_importance">Modesty Importance</Label>
                         <Select
                           value={profile?.modesty_importance || ''}
-                          onValueChange={(value) => setProfile({ ...profile, modesty_importance: value })}
+                          onValueChange={(value) => setProfile((p: any) => ({ ...p, modesty_importance: value }))}
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select your view on modesty" />
@@ -856,7 +865,7 @@ export default function SettingsNew() {
                         <Label htmlFor="wears_dresses">Dresses/Skirts</Label>
                         <Select
                           value={profile?.wears_dresses || ''}
-                          onValueChange={(value) => setProfile({ ...profile, wears_dresses: value })}
+                          onValueChange={(value) => setProfile((p: any) => ({ ...p, wears_dresses: value }))}
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select option" />
@@ -872,7 +881,7 @@ export default function SettingsNew() {
                         <Label htmlFor="enjoys_cooking_cleaning">Cooking</Label>
                         <Select
                           value={profile?.enjoys_cooking_cleaning || ''}
-                          onValueChange={(value) => setProfile({ ...profile, enjoys_cooking_cleaning: value })}
+                          onValueChange={(value) => setProfile((p: any) => ({ ...p, enjoys_cooking_cleaning: value }))}
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select option" />
@@ -889,7 +898,7 @@ export default function SettingsNew() {
                         <Label htmlFor="homeschooling_preference">Homeschooling Preference</Label>
                         <Select
                           value={profile?.homeschooling_preference || ''}
-                          onValueChange={(value) => setProfile({ ...profile, homeschooling_preference: value })}
+                          onValueChange={(value) => setProfile((p: any) => ({ ...p, homeschooling_preference: value }))}
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select your homeschooling preference" />
@@ -906,7 +915,7 @@ export default function SettingsNew() {
                         <Label htmlFor="homemaker_importance">Homemaker Role</Label>
                         <Select
                           value={profile?.homemaker_importance || ''}
-                          onValueChange={(value) => setProfile({ ...profile, homemaker_importance: value })}
+                          onValueChange={(value) => setProfile((p: any) => ({ ...p, homemaker_importance: value }))}
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select your view on being a homemaker" />
@@ -922,7 +931,7 @@ export default function SettingsNew() {
                         <Label htmlFor="provider_importance">Provider Role</Label>
                         <Select
                           value={profile?.provider_importance || ''}
-                          onValueChange={(value) => setProfile({ ...profile, provider_importance: value })}
+                          onValueChange={(value) => setProfile((p: any) => ({ ...p, provider_importance: value }))}
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select your view on having a provider" />
@@ -938,7 +947,7 @@ export default function SettingsNew() {
                         <Label htmlFor="pregnancy">Pregnancy History</Label>
                         <Select
                           value={profile?.pregnancy || ''}
-                          onValueChange={(value) => setProfile({ ...profile, pregnancy: value })}
+                          onValueChange={(value) => setProfile((p: any) => ({ ...p, pregnancy: value }))}
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select your pregnancy history" />
@@ -957,7 +966,7 @@ export default function SettingsNew() {
                       <Label htmlFor="pornography_consumption">Pornography Consumption</Label>
                       <Select
                         value={profile?.pornography_consumption || ''}
-                        onValueChange={(value) => setProfile({ ...profile, pornography_consumption: value })}
+                        onValueChange={(value) => setProfile((p: any) => ({ ...p, pornography_consumption: value }))}
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Select your status" />
@@ -980,7 +989,7 @@ export default function SettingsNew() {
                           <Label htmlFor="physical_appearance_importance">Physical Appearance Importance</Label>
                           <Select
                             value={profile?.physical_appearance_importance || ''}
-                            onValueChange={(value) => setProfile({ ...profile, physical_appearance_importance: value })}
+                            onValueChange={(value) => setProfile((p: any) => ({ ...p, physical_appearance_importance: value }))}
                           >
                             <SelectTrigger>
                               <SelectValue placeholder="Select importance level" />
@@ -996,7 +1005,7 @@ export default function SettingsNew() {
                           <Label htmlFor="piercings">Piercings</Label>
                           <Select
                             value={profile?.piercings || ''}
-                            onValueChange={(value) => setProfile({ ...profile, piercings: value })}
+                            onValueChange={(value) => setProfile((p: any) => ({ ...p, piercings: value }))}
                           >
                             <SelectTrigger>
                               <SelectValue placeholder="Select your piercings status" />
@@ -1015,7 +1024,7 @@ export default function SettingsNew() {
                           <Label htmlFor="alcohol_consumption">Alcohol Consumption</Label>
                           <Select
                             value={profile?.alcohol_consumption || ''}
-                            onValueChange={(value) => setProfile({ ...profile, alcohol_consumption: value })}
+                            onValueChange={(value) => setProfile((p: any) => ({ ...p, alcohol_consumption: value }))}
                           >
                             <SelectTrigger>
                               <SelectValue placeholder="Select your alcohol consumption status" />
@@ -1032,7 +1041,7 @@ export default function SettingsNew() {
                           <Label htmlFor="smoking_status">Smoking Status</Label>
                           <Select
                             value={profile?.smoking_status || ''}
-                            onValueChange={(value) => setProfile({ ...profile, smoking_status: value })}
+                            onValueChange={(value) => setProfile((p: any) => ({ ...p, smoking_status: value }))}
                           >
                             <SelectTrigger>
                               <SelectValue placeholder="Select your smoking status" />
@@ -1050,7 +1059,7 @@ export default function SettingsNew() {
                           <Label htmlFor="drug_usage">Drug Usage</Label>
                           <Select
                             value={profile?.drug_usage || ''}
-                            onValueChange={(value) => setProfile({ ...profile, drug_usage: value })}
+                            onValueChange={(value) => setProfile((p: any) => ({ ...p, drug_usage: value }))}
                           >
                             <SelectTrigger>
                               <SelectValue placeholder="Select your drug usage status" />
@@ -1067,7 +1076,7 @@ export default function SettingsNew() {
                           <Label htmlFor="tattoos">Tattoos</Label>
                           <Select
                             value={profile?.tattoos || ''}
-                            onValueChange={(value) => setProfile({ ...profile, tattoos: value })}
+                            onValueChange={(value) => setProfile((p: any) => ({ ...p, tattoos: value }))}
                           >
                             <SelectTrigger>
                               <SelectValue placeholder="Select your tattoo status" />
@@ -1087,7 +1096,7 @@ export default function SettingsNew() {
                           <Label htmlFor="father_relationship">Relationship with Father</Label>
                           <Select
                             value={profile?.father_relationship || ''}
-                            onValueChange={(value) => setProfile({ ...profile, father_relationship: value })}
+                            onValueChange={(value) => setProfile((p: any) => ({ ...p, father_relationship: value }))}
                           >
                             <SelectTrigger>
                               <SelectValue placeholder="Select relationship with father" />
@@ -1103,7 +1112,7 @@ export default function SettingsNew() {
                           <Label htmlFor="mother_relationship">Relationship with Mother</Label>
                           <Select
                             value={profile?.mother_relationship || ''}
-                            onValueChange={(value) => setProfile({ ...profile, mother_relationship: value })}
+                            onValueChange={(value) => setProfile((p: any) => ({ ...p, mother_relationship: value }))}
                           >
                             <SelectTrigger>
                               <SelectValue placeholder="Select relationship with mother" />
@@ -1123,8 +1132,8 @@ export default function SettingsNew() {
                             id="brothers_count"
                             type="number"
                             min="0"
-                            value={profile?.brothers_count || '0'}
-                            onChange={(e) => setProfile({ ...profile, brothers_count: e.target.value })}
+                            value={profile?.brothers_count ?? ''}
+                            onChange={(e) => setProfile((p: any) => ({ ...p, brothers_count: e.target.value }))}
                             placeholder="Number of brothers"
                           />
                         </div>
@@ -1135,8 +1144,8 @@ export default function SettingsNew() {
                             id="sisters_count"
                             type="number"
                             min="0"
-                            value={profile?.sisters_count || '0'}
-                            onChange={(e) => setProfile({ ...profile, sisters_count: e.target.value })}
+                            value={profile?.sisters_count ?? ''}
+                            onChange={(e) => setProfile((p: any) => ({ ...p, sisters_count: e.target.value }))}
                             placeholder="Number of sisters"
                           />
                         </div>
@@ -1149,8 +1158,8 @@ export default function SettingsNew() {
                             id="sons_count"
                             type="number"
                             min="0"
-                            value={profile?.sons_count || '0'}
-                            onChange={(e) => setProfile({ ...profile, sons_count: e.target.value })}
+                            value={profile?.sons_count ?? ''}
+                            onChange={(e) => setProfile((p: any) => ({ ...p, sons_count: e.target.value }))}
                             placeholder="Number of sons"
                           />
                         </div>
@@ -1161,8 +1170,8 @@ export default function SettingsNew() {
                             id="daughters_count"
                             type="number"
                             min="0"
-                            value={profile?.daughters_count || '0'}
-                            onChange={(e) => setProfile({ ...profile, daughters_count: e.target.value })}
+                            value={profile?.daughters_count ?? ''}
+                            onChange={(e) => setProfile((p: any) => ({ ...p, daughters_count: e.target.value }))}
                             placeholder="Number of daughters"
                           />
                         </div>
@@ -1172,7 +1181,7 @@ export default function SettingsNew() {
                         <Label htmlFor="pets">Pets</Label>
                         <Select
                           value={profile?.pets || ''}
-                          onValueChange={(value) => setProfile({ ...profile, pets: value })}
+                          onValueChange={(value) => setProfile((p: any) => ({ ...p, pets: value }))}
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select your pet status" />
@@ -1190,7 +1199,7 @@ export default function SettingsNew() {
                         <Label htmlFor="family_goals">Family Goals</Label>
                         <Select
                           value={profile?.family_goals || ''}
-                          onValueChange={(value) => setProfile({ ...profile, family_goals: value })}
+                          onValueChange={(value) => setProfile((p: any) => ({ ...p, family_goals: value }))}
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select your family goals" />
@@ -1209,7 +1218,7 @@ export default function SettingsNew() {
                           <Label htmlFor="daycare_preference">Daycare Preference</Label>
                           <Select
                             value={profile?.daycare_preference || ''}
-                            onValueChange={(value) => setProfile({ ...profile, daycare_preference: value })}
+                            onValueChange={(value) => setProfile((p: any) => ({ ...p, daycare_preference: value }))}
                           >
                             <SelectTrigger>
                               <SelectValue placeholder="Select your daycare preference" />
@@ -1227,7 +1236,7 @@ export default function SettingsNew() {
                         <Label htmlFor="wedding_ceremony_preference">Wedding Ceremony Preference</Label>
                         <Select
                           value={profile?.wedding_ceremony_preference || ''}
-                          onValueChange={(value) => setProfile({ ...profile, wedding_ceremony_preference: value })}
+                          onValueChange={(value) => setProfile((p: any) => ({ ...p, wedding_ceremony_preference: value }))}
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select your wedding ceremony preference" />
@@ -1244,7 +1253,7 @@ export default function SettingsNew() {
                           <Label htmlFor="wife_lastname_preference">Wife's Last Name Preference</Label>
                           <Select
                             value={profile?.wife_lastname_preference || ''}
-                            onValueChange={(value) => setProfile({ ...profile, wife_lastname_preference: value })}
+                            onValueChange={(value) => setProfile((p: any) => ({ ...p, wife_lastname_preference: value }))}
                           >
                             <SelectTrigger>
                               <SelectValue placeholder="Select your preference for wife's last name" />
@@ -1262,7 +1271,7 @@ export default function SettingsNew() {
                           <Label htmlFor="wife_lastname_preference">Last Name After Marriage</Label>
                           <Select
                             value={profile?.wife_lastname_preference || ''}
-                            onValueChange={(value) => setProfile({ ...profile, wife_lastname_preference: value })}
+                            onValueChange={(value) => setProfile((p: any) => ({ ...p, wife_lastname_preference: value }))}
                           >
                             <SelectTrigger>
                               <SelectValue placeholder="Select your preference for last name after marriage" />
@@ -1279,7 +1288,7 @@ export default function SettingsNew() {
                         <Label htmlFor="divorce_beliefs">Views on Divorce</Label>
                         <Select
                           value={profile?.divorce_beliefs || ''}
-                          onValueChange={(value) => setProfile({ ...profile, divorce_beliefs: value })}
+                          onValueChange={(value) => setProfile((p: any) => ({ ...p, divorce_beliefs: value }))}
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select your view on divorce" />
@@ -1296,7 +1305,7 @@ export default function SettingsNew() {
                           <Label htmlFor="work_preference">Views on Working</Label>
                           <Select
                             value={profile?.work_preference || ''}
-                            onValueChange={(value) => setProfile({ ...profile, work_preference: value })}
+                            onValueChange={(value) => setProfile((p: any) => ({ ...p, work_preference: value }))}
                           >
                             <SelectTrigger>
                               <SelectValue placeholder="Select your view on working" />
@@ -1315,7 +1324,7 @@ export default function SettingsNew() {
                           <Label htmlFor="work_preference">Views on Women Working</Label>
                           <Select
                             value={profile?.work_preference || ''}
-                            onValueChange={(value) => setProfile({ ...profile, work_preference: value })}
+                            onValueChange={(value) => setProfile((p: any) => ({ ...p, work_preference: value }))}
                           >
                             <SelectTrigger>
                               <SelectValue placeholder="Select your view on women working" />
@@ -1333,7 +1342,7 @@ export default function SettingsNew() {
                         <Label htmlFor="marital_headship">Views on Marital Headship</Label>
                         <Select
                           value={profile?.marital_headship || ''}
-                          onValueChange={(value) => setProfile({ ...profile, marital_headship: value })}
+                          onValueChange={(value) => setProfile((p: any) => ({ ...p, marital_headship: value }))}
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Select your view on marital headship" />
@@ -1351,7 +1360,7 @@ export default function SettingsNew() {
                         <Textarea
                           id="bio"
                           value={profile?.bio || ''}
-                          onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
+                          onChange={(e) => setProfile((p: any) => ({ ...p, bio: e.target.value }))}
                           placeholder="Tell us about yourself..."
                           className="min-h-[150px]"
                         />
@@ -1376,17 +1385,10 @@ export default function SettingsNew() {
                           <div className="flex-1">
                             <ImageUpload
                               onUploadComplete={(url) => {
-                                setProfile({ ...profile, profile_image: url });
+                                setProfile((p: any) => ({ ...p, profile_image: url }));
                                 toast({
                                   title: 'Success',
                                   description: 'Profile image uploaded successfully',
-                                });
-                              }}
-                              onError={(error) => {
-                                toast({
-                                  title: 'Error',
-                                  description: error.message,
-                                  variant: 'destructive',
                                 });
                               }}
                             />
@@ -1403,6 +1405,16 @@ export default function SettingsNew() {
                   type="submit" 
                   onClick={async (e) => {
                     e.preventDefault();
+                    const problem =
+                      (!profile.first_name?.trim() || !profile.last_name?.trim()
+                        ? 'First and last name are required.'
+                        : null) ??
+                      ageProblem(profile.age) ??
+                      countProblem(profile);
+                    if (problem) {
+                      toast({ title: 'Not saved yet', description: problem, variant: 'destructive' });
+                      return;
+                    }
                     try {
                       const { data: { session } } = await supabase.auth.getSession();
                       if (!session) {
@@ -1411,7 +1423,7 @@ export default function SettingsNew() {
 
                       const { error } = await supabase
                         .from('profiles')
-                        .update(profile)
+                        .update(cleanProfile(profile))
                         .eq('id', session.user.id);
 
                       if (error) throw error;

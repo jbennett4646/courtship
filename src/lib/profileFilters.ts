@@ -1,6 +1,8 @@
 // Everything the Browse filters know: which criteria exist, what counts as a
 // match, and how people are ranked. The UI lives in components/ProfileFilters.
 
+import { careerPreference } from "@/lib/profileRules";
+
 export type TargetType = "knight" | "lady" | "patriarch";
 
 // An option: `value` is the exact string stored on the profile; `label` is the
@@ -657,7 +659,8 @@ export const isItemSet = (i: FilterItem): boolean =>
 // Matching and ranking
 // ---------------------------------------------------------------------------
 
-const same = (v: unknown) => String(v ?? "").trim().toLowerCase();
+const same = (v: unknown) =>
+  careerPreference(String(v ?? "")).trim().toLowerCase();
 
 const inRange = (n: number, min: number | null, max: number | null) =>
   (min === null || n >= min) && (max === null || n <= max);

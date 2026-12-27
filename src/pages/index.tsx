@@ -14,7 +14,6 @@ export default function Home() {
         <title>Courtingly</title>
         <meta name="description" content="A unique dating platform that connects individuals through a medieval-themed experience" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
       </Head>
       <div className="bg-background min-h-screen flex flex-col">
         <Header />
