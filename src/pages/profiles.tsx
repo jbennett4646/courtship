@@ -2,10 +2,8 @@ import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/router";
 import Head from "next/head";
 import Header from "@/components/Header";
-import { LadyProfileCard } from "@/components/LadyProfileCard";
-import { PatriarchProfileCard } from "@/components/PatriarchProfileCard";
-import { KnightProfileCard } from "@/components/KnightProfileCard";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { ProfileView } from "@/components/ProfileView";
+import { Fonts } from "@/components/join/shared";
 import { GiLockedHeart } from "react-icons/gi";
 import { getProfiles, type Profile } from "@/lib/supabase";
 import { supabase } from "@/lib/supabase";
@@ -206,48 +204,13 @@ export default function Profiles() {
     };
   }, [filtersOpen]);
 
-  const renderToggleGroup = () => {
-    if (!userType) return null;
-
-    // Base toggle items that all users see
-    const baseItems = [
-      <ToggleGroupItem key="my-profile" value="my-profile" aria-label="Show my profile">
-        My Profile
-      </ToggleGroupItem>
-    ];
-
-    // Add role-specific toggle items
-    if (userType === 'knight') {
-      baseItems.push(
-        <ToggleGroupItem key="lady" value="lady" aria-label="Show ladies only">
-          Fair Ladies
-        </ToggleGroupItem>,
-        <ToggleGroupItem key="patriarch" value="patriarch" aria-label="Show patriarchs only">
-          Patriarchs
-        </ToggleGroupItem>
-      );
-    } else {
-      // Ladies and Patriarchs only see knights
-      baseItems.push(
-        <ToggleGroupItem key="knight" value="knight" aria-label="Show knights only">
-          Honorable Knights
-        </ToggleGroupItem>
-      );
-    }
-
-    return (
-      <ToggleGroup
-        type="single"
-        value={filter || undefined}
-        onValueChange={(value) => {
-          if (value) changeFilter(value as FilterType);
-        }}
-        className="border rounded-lg p-1 inline-flex justify-center"
-      >
-        {baseItems}
-      </ToggleGroup>
-    );
-  };
+  // Knights see ladies and patriarchs; ladies and patriarchs see knights.
+  const tabs: [FilterType, string][] = [
+    ...(userType === 'knight'
+      ? ([['lady', 'Ladies'], ['patriarch', 'Patriarchs']] as [FilterType, string][])
+      : ([['knight', 'Knights']] as [FilterType, string][])),
+    ['my-profile', 'My profile'],
+  ];
 
   // Step through the ranked list from an open profile, wrapping at the ends.
   const step = (by: number) => {
@@ -257,21 +220,6 @@ export default function Profiles() {
     window.scrollTo(0, 0);
   };
 
-  const renderProfile = (profile: Profile, isOwnProfile: boolean) => {
-    if (!profile) return null;
-
-    switch (profile.type) {
-      case 'lady':
-        return <LadyProfileCard key={profile.id} profile={profile} showMessageButton={!isOwnProfile} />;
-      case 'patriarch':
-        return <PatriarchProfileCard key={profile.id} profile={profile} showMessageButton={!isOwnProfile} />;
-      case 'knight':
-        return <KnightProfileCard key={profile.id} profile={profile} showMessageButton={!isOwnProfile} />;
-      default:
-        return null;
-    }
-  };
-
   return (
     <>
       <Head>
@@ -279,14 +227,30 @@ export default function Profiles() {
         <meta name="description" content="Browse noble knights and fair ladies seeking traditional relationships" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
-      <div className="bg-background min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 container mx-auto py-6 sm:py-8 px-4">
-          <h1 className="text-3xl font-bold text-center mb-8">Noble Souls Seeking Connection</h1>
-          
+      {profiles.some((p) => p.type === 'patriarch') && <Fonts families="family=Grenze+Gotisch:wght@500" />}
+      <div className="flex min-h-screen flex-col bg-stone-100 text-stone-900">
+        <div className="bg-white">
+          <Header />
+        </div>
+        <main className="mx-auto w-full flex-1 max-w-[1280px] px-4 py-4 sm:px-6 sm:py-7 lg:px-10">
+          <h1 className="sr-only">Browse</h1>
+
           {userType && (
-            <div className="flex justify-center mb-8">
-              {renderToggleGroup()}
+            <div className="mb-4 flex gap-6 sm:mb-6">
+              {tabs.map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={filter === value}
+                  onClick={() => changeFilter(value)}
+                  className={cn(
+                    "min-h-[46px] border-b-[3px] text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 sm:text-xl",
+                    filter === value ? "border-stone-900 font-bold" : "border-transparent font-semibold text-stone-600 hover:text-stone-900"
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
           )}
 
@@ -309,16 +273,16 @@ export default function Profiles() {
           {!loading && !error && userType && openProfile && (
             <div className={cn(!ownProfile && "pb-24 md:pb-0")}>
               {!ownProfile && (
-                <div className="mx-auto mb-4 max-w-4xl">
-                  <Button variant="outline" className="h-11 rounded-full" onClick={closeProfile}>
+                <div className="mb-4">
+                  <Button variant="outline" className="h-11 rounded-xl border-stone-400 bg-white" onClick={closeProfile}>
                     <ArrowLeft className="h-4 w-4" />
                     Back to everyone
                   </Button>
                 </div>
               )}
-              {renderProfile(openProfile, openProfile.id === currentUserId)}
+              <ProfileView key={openProfile.id} profile={openProfile} items={ownProfile ? [] : items} canMessage={openProfile.id !== currentUserId} />
               {!ownProfile && (
-                <div className="fixed bottom-0 left-0 right-0 z-20 flex items-center justify-center gap-4 border-t bg-background p-4 md:static md:border-0">
+                <div className="fixed bottom-0 left-0 right-0 z-20 flex items-center justify-center gap-4 border-t bg-white p-3 md:static md:mt-4 md:border-0 md:bg-transparent">
                   <Button
                     variant="outline"
                     size="icon"
@@ -347,10 +311,10 @@ export default function Profiles() {
 
           {!loading && !error && userType && targetType && (
             // Kept mounted while a profile is open so the panel keeps its place.
-            <div className={cn("lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-8", openProfile && "hidden lg:hidden")}>
+            <div className={cn("lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-8", openProfile && "hidden lg:hidden")}>
               <aside
                 className={cn(
-                  "bg-background lg:sticky lg:top-4 lg:block lg:h-[calc(100vh-2rem)] lg:max-h-[820px] lg:overflow-hidden lg:rounded-2xl lg:border",
+                  "bg-white lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100vh-2rem)] lg:flex-col lg:overflow-hidden lg:rounded-2xl lg:shadow-lg lg:shadow-stone-900/10",
                   filtersOpen ? "fixed inset-0 z-50 h-[100dvh]" : "hidden"
                 )}
               >
@@ -368,28 +332,28 @@ export default function Profiles() {
                 <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
                   <h2 className="text-xl font-bold">{countLabel}</h2>
                   {hasNiceToHaves && ranked.length > 0 && (
-                    <span className="hidden text-muted-foreground sm:inline">
+                    <span className="hidden text-stone-600 sm:inline">
                       Most nice to haves first
                     </span>
                   )}
                   <button
                     type="button"
                     onClick={() => setFiltersOpen(true)}
-                    className="ml-auto flex min-h-[44px] items-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground lg:hidden"
+                    className="ml-auto flex min-h-[44px] items-center gap-2 rounded-xl bg-rose-700 px-5 font-semibold text-white lg:hidden"
                   >
                     <SlidersHorizontal className="h-4 w-4" />
                     {activeCount ? `Filters (${activeCount})` : "Filters"}
                   </button>
                 </div>
                 {ranked.length > 0 ? (
-                  <ProfileGrid people={ranked} onOpen={showProfile} />
+                  <ProfileGrid people={ranked} items={items} onOpen={showProfile} />
                 ) : (
                   <div className="py-16 text-center">
                     <p className="text-lg font-semibold">
                       {activeCount ? "No one has every must have" : "No profiles found"}
                     </p>
                     {activeCount > 0 && (
-                      <p className="text-muted-foreground">Try changing one to a nice to have.</p>
+                      <p className="text-stone-600">Try changing one to a nice to have.</p>
                     )}
                   </div>
                 )}
