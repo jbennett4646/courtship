@@ -122,3 +122,35 @@ export const Castle = ({ className }: { className?: string }) => (
     <rect x="176" y="104" width="16" height="30" rx="8" fill="#1c1917" />
   </svg>
 );
+
+// The knight who answers questions on the FAQ page.
+export const KnightBust = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 340 460" className={className} aria-hidden="true">
+    <path d="M6 460C8 372 66 322 170 322s162 50 164 138Z" fill="#b9ab95" />
+    <path d="M170 322c104 0 162 50 164 138H170Z" fill="#978870" />
+    <path d="M96 336c22-10 48-14 74-14s52 4 74 14l10 124H86Z" fill="#e11d48" />
+    <path d="M170 322c26 0 52 4 74 14l10 124h-84Z" fill="#be123c" />
+    <path d="M160 356h20v32h32v20h-32v52h-20v-52h-32v-20h32Z" fill="#f2b83c" />
+    <path d="M104 306h132l14 32c-24 14-52 20-80 20s-56-6-80-20Z" fill="#8a7b64" />
+
+    <g transform="translate(10 0)">
+    <path d="M150 74C120 10 210-8 262 30c34 26 42 78 22 120-10-48-46-78-104-70Z" fill="#e11d48" />
+    <path d="M176 76c40-34 84-12 104 40" fill="none" stroke="#9f1239" strokeWidth="7" strokeLinecap="round" />
+    <path d="M54 190C54 108 98 70 160 70s106 38 106 120v64c0 30-44 62-106 76-62-14-106-46-106-76Z" fill="#efe6d6" />
+    <path d="M160 70c62 0 106 38 106 120v64c0 30-44 62-106 76Z" fill="#cbbda5" />
+    <path d="M40 160h240v54H40Z" fill="#f2b83c" />
+    <path d="M160 160h120v54H160Z" fill="#d99a24" />
+    <path d="M50 172h220v30H50Z" fill="#2a1016" />
+    <path d="M142 202h36v112l-18 12-18-12Z" fill="#f2b83c" />
+    <path d="M160 202h18v112l-18 12Z" fill="#d99a24" />
+    <g fill="#2a1016">
+    <circle cx="92" cy="244" r="6" />
+    <circle cx="116" cy="256" r="6" />
+    <circle cx="92" cy="270" r="6" />
+    <circle cx="228" cy="244" r="6" />
+    <circle cx="204" cy="256" r="6" />
+    <circle cx="228" cy="270" r="6" />
+    </g>
+    </g>
+  </svg>
+);

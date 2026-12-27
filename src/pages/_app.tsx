@@ -33,8 +33,8 @@ export default function App({ Component, pageProps, router }: AppProps) {
       </Head>
       <div className="min-h-screen flex flex-col">
         <Component {...pageProps} />
-        {/* Sign-up fills the whole screen; the privacy scroll places its own. */}
-        {!/^\/(join|privacy-policy)/.test(router.pathname) && <Footer />}
+        {/* Sign-up fills the whole screen; these two pages place their own. */}
+        {!/^\/(join|faq|privacy-policy)/.test(router.pathname) && <Footer />}
         <Toaster />
       </div>
     </>
