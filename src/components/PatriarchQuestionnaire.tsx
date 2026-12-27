@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -118,46 +118,27 @@ export function PatriarchQuestionnaire({ onSubmit }: PatriarchQuestionnaireProps
     interests: [],
   });
 
+  // Builds on the latest answers, so a photo that finishes uploading can't
+  // overwrite something typed in the meantime.
+  const update = (changes: Partial<PatriarchFormData>) =>
+    setFormData((current) => ({ ...current, ...changes }));
+
+  // Keep the page up to date with every answer; it checks them on submit.
+  useEffect(() => {
+    onSubmit(formData);
+  }, [formData, onSubmit]);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    const updatedData = {
-      ...formData,
-      [name]: value,
-    };
-    setFormData(updatedData);
-    checkAndSubmit(updatedData);
+    update({ [name]: value });
   };
 
   const handleDenominationChange = (value: string) => {
-    const updatedData = {
-      ...formData,
-      denomination: value,
-    };
-    setFormData(updatedData);
-    checkAndSubmit(updatedData);
+    update({ denomination: value });
   };
 
   const handleChurchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const updatedData = {
-      ...formData,
-      church: e.target.value,
-    };
-    setFormData(updatedData);
-    checkAndSubmit(updatedData);
-  };
-
-  const checkAndSubmit = (data: PatriarchFormData) => {
-    // Only submit if all required fields are filled
-    if (data.first_name && 
-        data.last_name && 
-        data.location && 
-        data.church && 
-        data.denomination &&
-        data.race &&
-        data.age &&
-        data.college_education) {
-      onSubmit(data);
-    }
+    update({ church: e.target.value });
   };
 
   return (
@@ -241,12 +222,7 @@ export function PatriarchQuestionnaire({ onSubmit }: PatriarchQuestionnaireProps
       <div className="space-y-2">
         <Label htmlFor="race">What is thy daughter's race?</Label>
         <Select onValueChange={(value) => {
-          const updatedData = {
-            ...formData,
-            race: value,
-          };
-          setFormData(updatedData);
-          checkAndSubmit(updatedData);
+          update({ race: value });
         }} value={formData.race} required>
           <SelectTrigger>
             <SelectValue placeholder="Select thy daughter's race" />
@@ -285,12 +261,7 @@ export function PatriarchQuestionnaire({ onSubmit }: PatriarchQuestionnaireProps
       <div className="space-y-2">
         <Label htmlFor="hair_color">What is thy daughter's hair color?</Label>
         <Select onValueChange={(value) => {
-          const updatedData = {
-            ...formData,
-            hair_color: value,
-          };
-          setFormData(updatedData);
-          checkAndSubmit(updatedData);
+          update({ hair_color: value });
         }} value={formData.hair_color} required>
           <SelectTrigger>
             <SelectValue placeholder="Select thy daughter's hair color" />
@@ -314,12 +285,7 @@ export function PatriarchQuestionnaire({ onSubmit }: PatriarchQuestionnaireProps
       <div className="space-y-2">
         <Label htmlFor="eye_color">What is thy daughter's eye color?</Label>
         <Select onValueChange={(value) => {
-          const updatedData = {
-            ...formData,
-            eye_color: value,
-          };
-          setFormData(updatedData);
-          checkAndSubmit(updatedData);
+          update({ eye_color: value });
         }} value={formData.eye_color} required>
           <SelectTrigger>
             <SelectValue placeholder="Select thy daughter's eye color" />
@@ -344,12 +310,7 @@ export function PatriarchQuestionnaire({ onSubmit }: PatriarchQuestionnaireProps
       <div className="space-y-2">
         <Label htmlFor="college_education">Has thy daughter attended college, or does she plan to do so?</Label>
         <Select onValueChange={(value) => {
-          const updatedData = {
-            ...formData,
-            college_education: value,
-          };
-          setFormData(updatedData);
-          checkAndSubmit(updatedData);
+          update({ college_education: value });
         }} value={formData.college_education}>
           <SelectTrigger>
             <SelectValue placeholder="Select thy daughter's college education status" />
@@ -381,12 +342,7 @@ export function PatriarchQuestionnaire({ onSubmit }: PatriarchQuestionnaireProps
                   const updatedValues = checked
                     ? [...formData.traditional_values, value]
                     : formData.traditional_values.filter((v) => v !== value);
-                  const updatedData = {
-                    ...formData,
-                    traditional_values: updatedValues,
-                  };
-                  setFormData(updatedData);
-                  checkAndSubmit(updatedData);
+                  update({ traditional_values: updatedValues });
                 }}
               />
               <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
@@ -409,12 +365,7 @@ export function PatriarchQuestionnaire({ onSubmit }: PatriarchQuestionnaireProps
                   const updatedSkills = checked
                     ? [...formData.skills, skill]
                     : formData.skills.filter((s) => s !== skill);
-                  const updatedData = {
-                    ...formData,
-                    skills: updatedSkills,
-                  };
-                  setFormData(updatedData);
-                  checkAndSubmit(updatedData);
+                  update({ skills: updatedSkills });
                 }}
               />
               <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
@@ -437,12 +388,7 @@ export function PatriarchQuestionnaire({ onSubmit }: PatriarchQuestionnaireProps
                   const updatedInterests = checked
                     ? [...formData.interests, interest]
                     : formData.interests.filter((i) => i !== interest);
-                  const updatedData = {
-                    ...formData,
-                    interests: updatedInterests,
-                  };
-                  setFormData(updatedData);
-                  checkAndSubmit(updatedData);
+                  update({ interests: updatedInterests });
                 }}
               />
               <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
@@ -458,12 +404,7 @@ export function PatriarchQuestionnaire({ onSubmit }: PatriarchQuestionnaireProps
       <div className="space-y-2">
         <Label htmlFor="dowry">Does thy family plan to provide a dowry or financial support for thy daughter's future marriage?</Label>
         <Select onValueChange={(value) => {
-          const updatedData = {
-            ...formData,
-            dowry: value,
-          };
-          setFormData(updatedData);
-          checkAndSubmit(updatedData);
+          update({ dowry: value });
         }} value={formData.dowry}>
           <SelectTrigger>
             <SelectValue placeholder="Select thy dowry provision" />
@@ -481,12 +422,7 @@ export function PatriarchQuestionnaire({ onSubmit }: PatriarchQuestionnaireProps
       <div className="space-y-2">
         <Label htmlFor="desired_qualities">What qualities dost thou seek in a husband for thy daughter?</Label>
         <Select onValueChange={(value) => {
-          const updatedData = {
-            ...formData,
-            desired_qualities: value,
-          };
-          setFormData(updatedData);
-          checkAndSubmit(updatedData);
+          update({ desired_qualities: value });
         }} value={formData.desired_qualities}>
           <SelectTrigger>
             <SelectValue placeholder="Select desired qualities" />
@@ -502,12 +438,7 @@ export function PatriarchQuestionnaire({ onSubmit }: PatriarchQuestionnaireProps
       <div className="space-y-2">
         <Label htmlFor="preferred_age_range">What be the preferred age range for a suitor most worthy of thy daughter?</Label>
         <Select onValueChange={(value) => {
-          const updatedData = {
-            ...formData,
-            preferred_age_range: value,
-          };
-          setFormData(updatedData);
-          checkAndSubmit(updatedData);
+          update({ preferred_age_range: value });
         }} value={formData.preferred_age_range}>
           <SelectTrigger>
             <SelectValue placeholder="Select preferred age range" />
@@ -522,12 +453,7 @@ export function PatriarchQuestionnaire({ onSubmit }: PatriarchQuestionnaireProps
       <div className="space-y-2">
         <Label htmlFor="career_preference">What be thy preference for a potential suitor's job or career stability?</Label>
         <Select onValueChange={(value) => {
-          const updatedData = {
-            ...formData,
-            career_preference: value,
-          };
-          setFormData(updatedData);
-          checkAndSubmit(updatedData);
+          update({ career_preference: value });
         }} value={formData.career_preference}>
           <SelectTrigger>
             <SelectValue placeholder="Select career preference" />
@@ -543,12 +469,7 @@ export function PatriarchQuestionnaire({ onSubmit }: PatriarchQuestionnaireProps
       <div className="space-y-2">
         <Label htmlFor="education_preference">What level of learning or training dost thou prefer in a suitor for thy daughter?</Label>
         <Select onValueChange={(value) => {
-          const updatedData = {
-            ...formData,
-            education_preference: value,
-          };
-          setFormData(updatedData);
-          checkAndSubmit(updatedData);
+          update({ education_preference: value });
         }} value={formData.education_preference}>
           <SelectTrigger>
             <SelectValue placeholder="Select education preference" />
@@ -564,12 +485,7 @@ export function PatriarchQuestionnaire({ onSubmit }: PatriarchQuestionnaireProps
       <div className="space-y-2">
         <Label htmlFor="denomination_preference">Should the suitor's faith and denomination be in accord with thy family's creed?</Label>
         <Select onValueChange={(value) => {
-          const updatedData = {
-            ...formData,
-            denomination_preference: value,
-          };
-          setFormData(updatedData);
-          checkAndSubmit(updatedData);
+          update({ denomination_preference: value });
         }} value={formData.denomination_preference}>
           <SelectTrigger>
             <SelectValue placeholder="Select denomination preference" />
@@ -585,12 +501,7 @@ export function PatriarchQuestionnaire({ onSubmit }: PatriarchQuestionnaireProps
       <div className="space-y-2">
         <Label htmlFor="courtship_involvement">How greatly dost thou intend to be involved in thy daughter's courtship journey?</Label>
         <Select onValueChange={(value) => {
-          const updatedData = {
-            ...formData,
-            courtship_involvement: value,
-          };
-          setFormData(updatedData);
-          checkAndSubmit(updatedData);
+          update({ courtship_involvement: value });
         }} value={formData.courtship_involvement}>
           <SelectTrigger>
             <SelectValue placeholder="Select thy level of involvement" />
@@ -616,17 +527,11 @@ export function PatriarchQuestionnaire({ onSubmit }: PatriarchQuestionnaireProps
       </div>
 
       <div className="space-y-2">
-        <Label>Profile Image</Label>
+        <Label>Profile Image (required)</Label>
         <ImageUpload
           onUploadComplete={(url) => {
-            const updatedData = {
-              ...formData,
-              profile_image: url,
-            };
-            setFormData(updatedData);
-            checkAndSubmit(updatedData);
+            update({ profile_image: url });
           }}
-          onError={(error) => console.error('Upload error:', error)}
         />
       </div>
     </div>

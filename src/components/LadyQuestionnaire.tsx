@@ -191,16 +191,9 @@ export function LadyQuestionnaire({ onSubmit }: LadyQuestionnaireProps) {
     }
   })
 
-  // Update parent component whenever form values change and are valid
+  // Keep the page up to date with every answer; it checks them on submit.
   React.useEffect(() => {
-    const subscription = form.watch((value) => {
-      const formData = form.getValues();
-      const isComplete = Object.values(formData).every(val => val !== "");
-      
-      if (onSubmit && isComplete) {
-        onSubmit(formData);
-      }
-    });
+    const subscription = form.watch(() => onSubmit?.(form.getValues()));
     return () => subscription.unsubscribe();
   }, [form, onSubmit]);
 
@@ -1545,7 +1538,6 @@ export function LadyQuestionnaire({ onSubmit }: LadyQuestionnaireProps) {
               <FormControl>
                 <ImageUpload
                   onUploadComplete={(url) => field.onChange(url)}
-                  onError={(error) => console.error('Upload error:', error)}
                 />
               </FormControl>
               <FormMessage />

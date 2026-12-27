@@ -8,10 +8,20 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: true,
-    flowType: 'pkce',
-    redirectTo: 'https://www.courtingly.love/auth/confirm'
+    // Links in our emails must work even when opened on another device or in
+    // an email app's own browser, which the 'pkce' flow doesn't allow.
+    flowType: 'implicit'
   }
 });
+
+// If a password reset link lands on any other page, go to the reset form.
+if (typeof window !== 'undefined') {
+  supabase.auth.onAuthStateChange((event) => {
+    if (event === 'PASSWORD_RECOVERY' && window.location.pathname !== '/auth/reset') {
+      window.location.assign('/auth/reset');
+    }
+  });
+}
 
 export type BaseProfile = {
   id: string;
@@ -149,7 +159,6 @@ export const createProfile = async (profile: any) => {
     };
     // Handle patriarch profiles
     if (profile.type === 'patriarch') {
-      console.log('Creating patriarch profile:', profile);
       
       if (!profile.first_name || !profile.last_name || !profile.location) {
         throw new Error('Missing required patriarch fields');
@@ -233,10 +242,10 @@ export const createProfile = async (profile: any) => {
         drug_usage: profile.drug_usage || null,
         tattoos: profile.tattoos || null,
         pornography_consumption: profile.pornography_consumption || null,
-        sons_count: typeof profile.sons_count === 'string' ? parseInt(profile.sons_count, 10) : profile.sons_count || 0,
-        daughters_count: typeof profile.daughters_count === 'string' ? parseInt(profile.daughters_count, 10) : profile.daughters_count || 0,
-        brothers_count: typeof profile.brothers_count === 'string' ? parseInt(profile.brothers_count, 10) : profile.brothers_count || 0,
-        sisters_count: typeof profile.sisters_count === 'string' ? parseInt(profile.sisters_count, 10) : profile.sisters_count || 0,
+        sons_count: profile.sons_count ?? null,
+        daughters_count: profile.daughters_count ?? null,
+        brothers_count: profile.brothers_count ?? null,
+        sisters_count: profile.sisters_count ?? null,
         father_relationship: profile.father_relationship || null,
         mother_relationship: profile.mother_relationship || null,
         college_education: profile.college_education || null,
@@ -282,15 +291,15 @@ export const createProfile = async (profile: any) => {
 
       formattedProfile = {
         ...baseProfile,
-        body_type: profile.body_type || profile.bodyType || '',
-        eye_color: profile.eye_color || profile.eyeColor || '',
-        piercings: profile.piercings || 'No',
-        tattoos: profile.tattoos || 'No',
-        drug_usage: profile.drug_usage || 'No, never',
-        alcohol_consumption: profile.alcohol_consumption || 'No, never',
-        virtue_status: profile.virtue_status || 'Yes, my virtue is unclaimed',
-        family_goals: profile.family_goals || '',
-        distinctive_features: profile.distinctive_features || '',
+        body_type: profile.body_type || null,
+        eye_color: profile.eye_color || null,
+        piercings: profile.piercings || null,
+        tattoos: profile.tattoos || null,
+        drug_usage: profile.drug_usage || null,
+        alcohol_consumption: profile.alcohol_consumption || null,
+        virtue_status: profile.virtue_status || null,
+        family_goals: profile.family_goals || null,
+        distinctive_features: profile.distinctive_features || null,
         bio: profile.bio || '',
         skills: Array.isArray(profile.skills) ? profile.skills : [],
         interests: Array.isArray(profile.interests) ? profile.interests : [],
@@ -313,10 +322,10 @@ export const createProfile = async (profile: any) => {
           college_education: (profile as LadyProfile).college_education,
           smoking_status: (profile as LadyProfile).smoking_status,
           chastity_preference: (profile as LadyProfile).chastity_preference,
-          brothers_count: profile.brothers_count !== undefined && profile.brothers_count !== '' ? parseInt(String(profile.brothers_count), 10) : null,
-          sisters_count: profile.sisters_count !== undefined && profile.sisters_count !== '' ? parseInt(String(profile.sisters_count), 10) : null,
-          sons_count: profile.sons_count !== undefined && profile.sons_count !== '' ? parseInt(String(profile.sons_count), 10) : null,
-          daughters_count: profile.daughters_count !== undefined && profile.daughters_count !== '' ? parseInt(String(profile.daughters_count), 10) : null,
+          brothers_count: profile.brothers_count ?? null,
+          sisters_count: profile.sisters_count ?? null,
+          sons_count: profile.sons_count ?? null,
+          daughters_count: profile.daughters_count ?? null,
           father_relationship: (profile as any).father_relationship || null,
           mother_relationship: (profile as any).mother_relationship || null,
           pets: (profile as any).pets || null,

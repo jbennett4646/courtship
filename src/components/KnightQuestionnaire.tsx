@@ -167,7 +167,7 @@ export default function KnightQuestionnaire({ onSubmit }: KnightQuestionnairePro
 
   return (
     <Form {...form}>
-      <form className="space-y-8">
+      <div className="space-y-8">
         <h2 className="text-2xl font-semibold mb-6">Overview</h2>
         <div className="flex gap-4">
           <FormField
@@ -1301,7 +1301,6 @@ export default function KnightQuestionnaire({ onSubmit }: KnightQuestionnairePro
                 <FormControl>
                   <ImageUpload
                     onUploadComplete={(url) => field.onChange(url)}
-                    onError={(error) => console.error('Upload error:', error)}
                   />
                 </FormControl>
                 <FormMessage />
@@ -1309,7 +1308,7 @@ export default function KnightQuestionnaire({ onSubmit }: KnightQuestionnairePro
             )}
           />
         </div>
-      </form>
+      </div>
     </Form>
   )
 }

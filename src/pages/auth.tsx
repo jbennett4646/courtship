@@ -3,7 +3,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { signIn, signUp } from '@/lib/auth'
+import Link from 'next/link'
+import { authMessage, resendConfirmation, signIn, signUp } from '@/lib/auth'
+import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/router'
 import { useToast } from '@/components/ui/use-toast'
 
@@ -11,35 +13,52 @@ export default function AuthPage() {
   const router = useRouter()
   const { toast } = useToast()
   const [isLoading, setIsLoading] = useState(false)
+  // Stays on screen, unlike a toast: what to do after registering.
+  const [notice, setNotice] = useState<string | null>(null)
+  const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>, isLogin: boolean) => {
     e.preventDefault()
     setIsLoading(true)
+    setNotice(null)
+    setUnconfirmedEmail(null)
 
     const formData = new FormData(e.currentTarget)
-    const email = formData.get('email') as string
+    const email = (formData.get('email') as string).trim()
     const password = formData.get('password') as string
 
     try {
-      const { error } = isLogin 
+      const { data, error } = isLogin 
         ? await signIn(email, password)
         : await signUp(email, password)
 
       if (error) {
+        if (error.code === 'email_not_confirmed') setUnconfirmedEmail(email)
         toast({
           variant: "destructive",
           title: "Error",
-          description: error.message,
+          description: authMessage(error),
         })
       } else {
-        toast({
-          title: isLogin ? "Welcome back!" : "Account created!",
-          description: isLogin 
-            ? "You have successfully logged in." 
-            : "Please check your email to verify your account.",
-        })
-        if (isLogin) {
-          router.push('/')
+        if (data.session && data.user) {
+          toast({
+            title: isLogin ? "Welcome back!" : "Account created!",
+            description: "You are signed in.",
+          })
+          // People who haven't finished a profile yet carry on with that.
+          const { data: profile, error: profileError } = await supabase
+            .from('profiles')
+            .select('id')
+            .eq('id', data.user.id)
+            .maybeSingle()
+          router.push(profile || profileError ? '/' : '/join')
+        } else {
+          // Same words whether or not the email is already registered, so
+          // nobody can use this form to find out who is a member.
+          setNotice(
+            `Check ${email} for a link to confirm your account, and look in your spam folder too. ` +
+              "Nothing after a few minutes? You may already have an account: try signing in, or reset your password."
+          )
         }
       }
     } catch (error) {
@@ -53,6 +72,16 @@ export default function AuthPage() {
     }
   }
 
+  const handleResend = async (email: string) => {
+    const { error } = await resendConfirmation(email)
+    setUnconfirmedEmail(null)
+    if (error) {
+      toast({ variant: "destructive", title: "Error", description: authMessage(error) })
+    } else {
+      setNotice(`We sent another confirmation link to ${email}. Look in your spam folder too.`)
+    }
+  }
+
   return (
     <div className="container flex items-center justify-center min-h-screen py-10">
       <Card className="w-full max-w-md">
@@ -61,6 +90,14 @@ export default function AuthPage() {
           <CardDescription>Sign in or create an account to continue</CardDescription>
         </CardHeader>
         <CardContent>
+          {notice && (
+            <p role="status" className="mb-4 rounded-lg bg-rose-50 p-4 text-sm text-rose-900">{notice}</p>
+          )}
+          {unconfirmedEmail && (
+            <Button variant="outline" className="mb-4 w-full" onClick={() => handleResend(unconfirmedEmail)}>
+              Send the confirmation email again
+            </Button>
+          )}
           <Tabs defaultValue="login">
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="login">Login</TabsTrigger>
@@ -94,6 +131,9 @@ export default function AuthPage() {
                   >
                     {isLoading ? "Loading..." : "Sign In"}
                   </Button>
+                  <Link href="/auth/forgot" className="block text-center text-sm underline">
+                    Forgot password?
+                  </Link>
                 </div>
               </form>
             </TabsContent>
@@ -102,7 +142,7 @@ export default function AuthPage() {
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <Input
-                      id="email"
+                      id="register-email"
                       name="email"
                       type="email"
                       placeholder="Email"
@@ -111,9 +151,10 @@ export default function AuthPage() {
                   </div>
                   <div className="space-y-2">
                     <Input
-                      id="password"
+                      id="register-password"
                       name="password"
                       type="password"
+                      minLength={6}
                       placeholder="Password"
                       required
                     />

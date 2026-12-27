@@ -5,7 +5,7 @@ const nextConfig = {
     ignoreBuildErrors: true,
   },
   images: {
-    domains: ['images.unsplash.com', 'assets.co.dev']
+    domains: ['images.unsplash.com']
   },
   async rewrites() {
     return [

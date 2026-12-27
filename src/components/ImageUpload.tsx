@@ -1,89 +1,70 @@
-import React, { useCallback, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Input } from "@/components/ui/input"
 import { supabase } from '@/lib/supabase'
 
 interface ImageUploadProps {
   onUploadComplete: (url: string) => void;
-  onError?: (error: Error) => void;
 }
 
-export function ImageUpload({ onUploadComplete, onError }: ImageUploadProps) {
+// Naming the formats also makes iPhones convert their photos to JPEG.
+const FORMATS = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+
+export function ImageUpload({ onUploadComplete }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false)
-  const [uploadedFileName, setUploadedFileName] = useState<string | null>(null)
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
 
-  const uploadImage = useCallback(async (event: React.ChangeEvent<HTMLInputElement>) => {
+  // Always call the newest callback: the person may keep typing during an upload.
+  const onComplete = useRef(onUploadComplete)
+  useEffect(() => {
+    onComplete.current = onUploadComplete
+  })
+
+  const uploadImage = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (!file) return // closed the picker without choosing
+    setMessage(null)
+
+    if (!FORMATS.includes(file.type)) {
+      setMessage({ ok: false, text: 'Please choose a JPG, PNG, WebP or GIF photo.' })
+      return
+    }
+
+    setUploading(true)
     try {
-      setUploading(true)
-
-      if (!event.target.files || event.target.files.length === 0) {
-        throw new Error('You must select an image to upload.')
-      }
-
-      const file = event.target.files[0]
-      const fileExt = file.name.split('.').pop()
-      const fileName = `${Math.random()}.${fileExt}`
-      const filePath = `${fileName}`
-
-      // First, ensure the bucket exists
-      const { data: buckets } = await supabase.storage.listBuckets()
-      const profileImagesBucket = buckets?.find(b => b.name === 'profile-images')
-
-      if (!profileImagesBucket) {
-        await supabase.storage.createBucket('profile-images', {
-          public: true,
-          fileSizeLimit: 1024 * 1024 * 2, // 2MB
-          allowedMimeTypes: ['image/jpeg', 'image/png', 'image/gif']
-        })
-      }
-
-      // Upload the file
-      const { error: uploadError } = await supabase.storage
-        .from('profile-images')
-        .upload(filePath, file)
-
-      if (uploadError) {
-        throw uploadError
-      }
-
-      // Get the public URL for the uploaded image
-      const { data: { publicUrl } } = supabase.storage
-        .from('profile-images')
-        .getPublicUrl(filePath)
-
-      if (!publicUrl) {
-        throw new Error('Failed to generate public URL')
-      }
-
-      setUploadedFileName(fileName)
-      onUploadComplete(publicUrl)
+      const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${file.type.split('/')[1]}`
+      const bucket = supabase.storage.from('profile-images')
+      const { error } = await bucket.upload(path, file)
+      if (error) throw error
+      onComplete.current(bucket.getPublicUrl(path).data.publicUrl)
+      setMessage({ ok: true, text: 'Photo uploaded.' })
     } catch (error) {
-      if (error instanceof Error) {
-        onError?.(error)
-      }
       console.error('Error uploading image:', error)
+      const tooBig = /maximum allowed size|too large/i.test((error as Error)?.message ?? '')
+      setMessage({
+        ok: false,
+        text: tooBig
+          ? 'That photo is too large. Please choose a smaller one.'
+          : "Your photo didn't upload. Check your connection and choose it again.",
+      })
     } finally {
       setUploading(false)
     }
-  }, [onUploadComplete, onError])
+  }
 
   return (
     <div>
       {uploading ? (
-        <div>Uploading...</div>
+        <div role="status">Uploading...</div>
       ) : (
-        <div>
-          <Input
-            type="file"
-            accept="image/*"
-            onChange={uploadImage}
-            disabled={uploading}
-          />
-          {uploadedFileName && (
-            <p className="mt-2 text-sm text-green-600">
-              Successfully uploaded: {uploadedFileName}
-            </p>
-          )}
-        </div>
+        <Input type="file" accept={FORMATS.join(',')} aria-label="Choose a photo" onChange={uploadImage} />
+      )}
+      {message && (
+        <p
+          role={message.ok ? 'status' : 'alert'}
+          className={`mt-2 text-sm ${message.ok ? 'text-green-600' : 'text-red-600'}`}
+        >
+          {message.text}
+        </p>
       )}
     </div>
   )

@@ -6,35 +6,23 @@ import { supabase } from '@/lib/supabase'
 
 export default function ConfirmPage() {
   const router = useRouter()
-  const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading')
+  const [status, setStatus] = useState<'loading' | 'signed-in' | 'confirmed' | 'error'>('loading')
 
   useEffect(() => {
     const handleEmailConfirmation = async () => {
-      try {
-        if (typeof window !== 'undefined') {
-          const hashParams = new URLSearchParams(window.location.hash.substring(1))
-          const access_token = hashParams.get('access_token')
-          const refresh_token = hashParams.get('refresh_token')
-          
-          if (access_token) {
-            const { error } = await supabase.auth.setSession({
-              access_token,
-              refresh_token: refresh_token || '',
-            })
-
-            if (error) {
-              throw error
-            }
-
-            setStatus('success')
-          } else {
-            setStatus('error')
-          }
-        }
-      } catch (error) {
-        console.error('Error confirming email:', error)
+      // Links that failed come back with an error in the address.
+      const address = window.location.hash + window.location.search
+      if (/error(_code|_description)?=/.test(address)) {
         setStatus('error')
+        return
       }
+      // The Supabase client signs the person in from the link by itself.
+      const { data: { session } } = await supabase.auth.getSession()
+      if (session) setStatus('signed-in')
+      // An older link opened on another device confirms the email but can't
+      // sign them in here.
+      else if (/[?&]code=/.test(address)) setStatus('confirmed')
+      else setStatus('error')
     }
 
     handleEmailConfirmation()
@@ -50,23 +38,23 @@ export default function ConfirmPage() {
           {status === 'loading' && (
             <p className="text-center">Verifying your email...</p>
           )}
-          {status === 'success' && (
+          {(status === 'signed-in' || status === 'confirmed') && (
             <div className="space-y-4">
               <p className="text-center text-green-600">
                 Your email has been successfully verified!
               </p>
               <Button 
                 className="w-full" 
-                onClick={() => router.push('/auth')}
+                onClick={() => router.push(status === 'signed-in' ? '/join' : '/auth')}
               >
-                Continue to Sign In
+                {status === 'signed-in' ? 'Create Your Profile' : 'Continue to Sign In'}
               </Button>
             </div>
           )}
           {status === 'error' && (
             <div className="space-y-4">
               <p className="text-center text-red-600">
-                There was an error verifying your email. The link may have expired or been used already.
+                There was an error verifying your email. The link may have expired or been used already. Try signing in: if your email still needs confirming, you can send a new link there.
               </p>
               <Button 
                 className="w-full" 

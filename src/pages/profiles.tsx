@@ -35,6 +35,7 @@ export default function Profiles() {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [errorLink, setErrorLink] = useState<{ href: string; label: string } | null>(null);
   const [userType, setUserType] = useState<FilterType | null>(null);
   // The person whose full profile is open; null shows everyone.
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -53,8 +54,11 @@ export default function Profiles() {
         setError(null);
         
         // Get current user
-        const { data: { user } } = await supabase.auth.getUser();
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+        const user = session?.user;
         if (!user) {
+          setErrorLink({ href: '/auth', label: 'Sign in' });
           setError("Please sign in to view profiles");
           return;
         }
@@ -62,13 +66,15 @@ export default function Profiles() {
         setCurrentUserId(user.id);
 
         // Get user's profile type
-        const { data: userProfile } = await supabase
+        const { data: userProfile, error: profileError } = await supabase
           .from('profiles')
           .select('type')
           .eq('id', user.id)
-          .single();
+          .maybeSingle();
+        if (profileError) throw profileError;
 
         if (!userProfile) {
+          setErrorLink({ href: '/join', label: 'Complete your profile' });
           setError("Please complete your profile to view others");
           return;
         }
@@ -96,7 +102,10 @@ export default function Profiles() {
         }
       } catch (err) {
         console.error('Error fetching profiles:', err);
-        setError("Failed to load profiles");
+        // A brief connection drop shouldn't replace a page that already works.
+        if (hasLoaded.current) return;
+        setErrorLink(null);
+        setError("Profiles couldn't load. Check your connection and refresh the page.");
       } finally {
         setLoading(false);
       }
@@ -269,7 +278,6 @@ export default function Profiles() {
         <title>Courtingly</title>
         <meta name="description" content="Browse noble knights and fair ladies seeking traditional relationships" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
       </Head>
       <div className="bg-background min-h-screen flex flex-col">
         <Header />
@@ -292,6 +300,9 @@ export default function Profiles() {
             <div className="text-center py-8 flex flex-col items-center gap-4">
               <GiLockedHeart className="w-32 h-32 text-rose-500" />
               <p className="text-red-500 text-lg">{error}</p>
+              {errorLink && (
+                <Button onClick={() => router.push(errorLink.href)}>{errorLink.label}</Button>
+              )}
             </div>
           )}
 
