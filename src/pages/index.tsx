@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Head from "next/head";
 import Header from "@/components/Header";
 import { Button } from "@/components/ui/button";
@@ -6,8 +6,22 @@ import Link from "next/link";
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { FaScroll, FaCrown } from "react-icons/fa";
 import { GiCrownedHeart, GiCastle } from "react-icons/gi";
+import { nextStep } from "@/lib/journey";
+import { supabase } from "@/lib/supabase";
 
 export default function Home() {
+  // Worked out ahead of the click, so the buttons go straight to the right
+  // page. Until then /join is safe: it does the same check itself.
+  const [journey, setJourney] = useState("/join");
+  useEffect(() => {
+    nextStep().then(setJourney).catch(() => {});
+    // Signing out here leaves this page open.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") setJourney("/auth?tab=register");
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
   return (
     <>
       <Head>
@@ -30,7 +44,7 @@ export default function Home() {
               <p className="text-xl text-muted-foreground mb-8">
                 Experience a return to traditional values and meaningful connections in the modern age
               </p>
-              <Link href="/join">
+              <Link href={journey}>
                 <Button size="lg" className="text-lg px-8">
                   Begin Thy Journey
                 </Button>
@@ -106,7 +120,7 @@ export default function Home() {
               <p className="text-lg text-muted-foreground mb-8">
                 Join those who honor Christ, family, community, and nation by embracing traditional relationships and family leadership.
               </p>
-              <Link href="/join">
+              <Link href={journey}>
                 <Button size="lg" className="text-lg px-8">
                   Answer the Call of Your Station
                 </Button>

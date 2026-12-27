@@ -1,10 +1,11 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import { FamilyCrest } from "@/components/FamilyCrest";
 import { Envelope, Helmet } from "@/components/join/art";
 import { Fonts } from "@/components/join/shared";
+import { nextStep } from "@/lib/journey";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
@@ -26,31 +27,14 @@ const ROLES = [
 export default function Join() {
   const router = useRouter();
 
+  // Nothing is drawn until we know this person still needs to sign up.
+  const [ready, setReady] = useState(false);
+
   useEffect(() => {
-    // Check authentication status and profile existence when component mounts
-    const checkAuthAndProfile = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      
-      if (!session) {
-        router.push('/auth');
-        return;
-      }
-
-
-      // Check if user already has a profile
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('type')
-        .eq('id', session.user.id)
-        .maybeSingle(); // Using maybeSingle instead of single to handle no results case
-
-
-      if (profile?.type) {
-        router.push('/settings');
-      }
-    };
-
-    checkAuthAndProfile();
+    // replace, not push, so the Back button doesn't land here again.
+    nextStep()
+      .then((step) => (step === "/join" ? setReady(true) : router.replace(step)))
+      .catch(() => setReady(true));
 
     // Keep this callback simple: asking Supabase anything from inside it
     // freezes every later request until the page is refreshed.
@@ -63,6 +47,14 @@ export default function Join() {
       subscription.unsubscribe();
     };
   }, [router]);
+
+  if (!ready) {
+    return (
+      <div className="flex min-h-[100dvh] items-center justify-center">
+        <div role="status" aria-label="Loading" className="h-8 w-8 animate-spin rounded-full border-b-2 border-rose-700" />
+      </div>
+    );
+  }
 
   return (
     <>

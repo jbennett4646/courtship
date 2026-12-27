@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -12,10 +12,16 @@ import { useToast } from '@/components/ui/use-toast'
 export default function AuthPage() {
   const router = useRouter()
   const { toast } = useToast()
+  const [tab, setTab] = useState('login')
   const [isLoading, setIsLoading] = useState(false)
   // Stays on screen, unlike a toast: what to do after registering.
   const [notice, setNotice] = useState<string | null>(null)
   const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null)
+
+  // "Begin Thy Journey" opens this page ready to register.
+  useEffect(() => {
+    if (router.query.tab === 'register') setTab('register')
+  }, [router.query.tab])
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>, isLogin: boolean) => {
     e.preventDefault()
@@ -98,7 +104,7 @@ export default function AuthPage() {
               Send the confirmation email again
             </Button>
           )}
-          <Tabs defaultValue="login">
+          <Tabs value={tab} onValueChange={setTab}>
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="login">Login</TabsTrigger>
               <TabsTrigger value="register">Register</TabsTrigger>
