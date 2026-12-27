@@ -1,4 +1,5 @@
 import { Profile } from "@/lib/supabase";
+import { countText, joinAnswers } from "@/lib/profileText";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
@@ -137,7 +138,7 @@ export function KnightProfileCard({ profile, showMessageButton = false }: Knight
                   <span>{profile.last_name}</span>
                 </h2>
                 <p className="text-slate-600 text-sm">
-                  {profile.race} • {profile.age} years • {profile.location}
+                  {joinAnswers(profile.race, profile.age && `${profile.age} years`, profile.location)}
                 </p>
               </div>
               {profile.bio && (
@@ -160,7 +161,7 @@ export function KnightProfileCard({ profile, showMessageButton = false }: Knight
                   <div className="space-y-4">
                     <div>
                       <h4 className="font-semibold mb-1">Church Details</h4>
-                      <p className="text-sm text-slate-600">{profile.church} • {profile.denomination}</p>
+                      <p className="text-sm text-slate-600">{joinAnswers(profile.church, profile.denomination)}</p>
                     </div>
                   </div>
 
@@ -168,7 +169,7 @@ export function KnightProfileCard({ profile, showMessageButton = false }: Knight
                     <h3 className="font-semibold mb-1">Physical Attributes</h3>
                     <div className="space-y-2">
                       <p className="text-sm text-slate-600">
-                        {profile.height} • {profile.body_type}
+                        {joinAnswers(profile.height, profile.body_type)}
                       </p>
                       <div className="flex flex-wrap gap-2">
                         {profile.hair_color && (
@@ -416,7 +417,7 @@ export function KnightProfileCard({ profile, showMessageButton = false }: Knight
                         <FaUsers className="h-6 w-6 mt-0.5 flex-shrink-0" />
                         <div className="text-sm text-slate-600">
                           <span className="font-semibold">Siblings: </span>
-                          {profile.brothers_count ?? "No"} {profile.brothers_count === 1 ? "brother" : "brothers"} • {profile.sisters_count ?? "No"} {profile.sisters_count === 1 ? "sister" : "sisters"}
+                          {countText([profile.brothers_count, "brother"], [profile.sisters_count, "sister"])}
                         </div>
                       </div>
                     </div>
@@ -425,7 +426,7 @@ export function KnightProfileCard({ profile, showMessageButton = false }: Knight
                         <FaChildren className="h-6 w-6 mt-0.5 flex-shrink-0" />
                         <div className="text-sm text-slate-600">
                           <span className="font-semibold">Children: </span>
-                          {profile.sons_count ?? "0"} {profile.sons_count === 1 ? "son" : "sons"} • {profile.daughters_count ?? "0"} {profile.daughters_count === 1 ? "daughter" : "daughters"}
+                          {countText([profile.sons_count, "son"], [profile.daughters_count, "daughter"])}
                         </div>
                       </div>
                     </div>

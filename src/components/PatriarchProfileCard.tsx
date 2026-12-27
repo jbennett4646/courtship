@@ -1,4 +1,6 @@
 import { Profile } from "@/lib/supabase";
+import { joinAnswers } from "@/lib/profileText";
+import { FamilyCrest } from "@/components/FamilyCrest";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
@@ -107,6 +109,7 @@ export function PatriarchProfileCard({ profile, showMessageButton = false }: Pat
 
             {/* Content section */}
             <div className="flex-grow">
+              <FamilyCrest profile={profile} className="mx-auto mb-3 w-44" />
               {/* Family name header */}
               <div className="flex items-center justify-center gap-2 text-xl sm:text-2xl font-medieval font-bold text-slate-600 mb-4">
                 <GiLaurels className="h-6 w-6 sm:h-8 sm:w-8" />
@@ -145,7 +148,7 @@ export function PatriarchProfileCard({ profile, showMessageButton = false }: Pat
                               <LiaCrossSolid className="h-5 w-5 mt-0.5 flex-shrink-0" />
                               <span>
                                 <span className="font-semibold">Church: </span>
-                                {profile.church} • {profile.denomination}
+                                {joinAnswers(profile.church, profile.denomination)}
                               </span>
                             </p>
                           </div>
@@ -165,7 +168,7 @@ export function PatriarchProfileCard({ profile, showMessageButton = false }: Pat
                       <div className="border-t pt-4">
                         <h4 className="font-semibold mb-1">Daughter Details</h4>
                         <p className="text-slate-600 text-sm">
-                          {profile.race} • {profile.age} years • {profile.location}
+                          {joinAnswers(profile.race, profile.age && `${profile.age} years`, profile.location)}
                         </p>
                       </div>
                     </div>

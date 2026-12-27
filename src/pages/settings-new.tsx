@@ -117,6 +117,10 @@ export default function SettingsPage() {
 
   const sections = sectionsForProfile(profile.type);
   const section = sections.find((s) => s.id === sectionId) ?? sections[0];
+  const blank = sections.flatMap((s) => s.fields).filter((f) => {
+    const v = profile[f.key];
+    return v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0);
+  }).length;
   const showSectionWith = (key: string) =>
     setSectionId(sections.find((s) => s.fields.some((f) => f.key === key))?.id ?? '');
 
@@ -175,6 +179,11 @@ export default function SettingsPage() {
 
         <div className="mt-6 min-w-0 flex-1 lg:mt-0">
           <h1 className="text-3xl font-bold tracking-tight">Edit your profile</h1>
+          {blank > 0 && (
+            <p className="mt-1.5 text-stone-700">
+              {blank === 1 ? '1 question left to answer.' : `${blank} questions left to answer.`} The more you add, the easier you are to find.
+            </p>
+          )}
           <nav aria-label="Profile sections" className="-mx-4 mt-3 flex gap-5 overflow-x-auto border-b border-stone-300 px-4 lg:mx-0 lg:flex-wrap lg:gap-x-4 lg:gap-y-0 lg:px-0">
             {sections.map((s) => (
               <button
