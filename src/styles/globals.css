@@ -2,6 +2,37 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Alegreya Sans, for the FAQ and privacy policy (license beside the files).
+   size-adjust makes it as large as the system fonts those pages were sized for. */
+@font-face {
+  font-family: "Alegreya Sans Local";
+  src: url("/fonts/alegreya-sans-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 112%;
+}
+@font-face {
+  font-family: "Alegreya Sans Local";
+  src: url("/fonts/alegreya-sans-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+  size-adjust: 112%;
+}
+@font-face {
+  font-family: "Alegreya Sans Local";
+  src: url("/fonts/alegreya-sans-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  size-adjust: 112%;
+}
+@font-face {
+  font-family: "Alegreya Sans Local";
+  src: url("/fonts/alegreya-sans-800.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+  size-adjust: 112%;
+}
+
 :root {
   --mode: light;
 }

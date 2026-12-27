@@ -1,9 +1,10 @@
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
-const Footer = () => {
+const Footer = ({ compact = false }: { compact?: boolean }) => {
   return (
     <footer className="w-full border-t mt-auto">
-      <div className="container mx-auto px-4 py-6">
+      <div className={cn("container mx-auto px-4", compact ? "py-3" : "py-6")}>
         <div className="flex flex-wrap justify-center items-center gap-x-3 gap-y-1 [&>*]:whitespace-nowrap">
           <Link 
             href="/faq" 
