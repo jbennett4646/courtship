@@ -6,6 +6,39 @@ const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 
 const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
+// Photos uploaded before each member had a folder sit at the top of the bucket.
+// Members can edit the photo address on their own profile, so an old photo only
+// goes if nobody else's profile uses it.
+async function removePhotos(userId: string) {
+  const bucket = supabase.storage.from('profile-images');
+
+  const { data: files, error: listError } = await bucket.list(userId, { limit: 1000 });
+  if (listError) throw listError;
+  const paths = (files ?? []).map((file) => `${userId}/${file.name}`);
+
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('profile_image')
+    .eq('id', userId)
+    .maybeSingle();
+  if (profileError) throw profileError;
+
+  const old = profile?.profile_image?.match(/\/profile-images\/([\w.-]+)$/)?.[1];
+  if (old) {
+    const { count, error } = await supabase
+      .from('profiles')
+      .select('id', { count: 'exact', head: true })
+      .neq('id', userId)
+      .like('profile_image', `%${old}%`);
+    if (error) throw error;
+    if (count === 0) paths.push(old);
+  }
+
+  if (paths.length === 0) return;
+  const { error } = await bucket.remove(paths);
+  if (error) throw error;
+}
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
@@ -27,6 +60,9 @@ export default async function handler(
       return res.status(401).json({ error: 'Not signed in' });
     }
     const user_id = user.id;
+
+    // Photos go first: if that fails, nothing else is lost and they can retry.
+    await removePhotos(user_id);
 
     // Delete from profiles table
     const { error: profileError } = await supabase
