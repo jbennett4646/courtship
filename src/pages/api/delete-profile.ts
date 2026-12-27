@@ -15,12 +15,18 @@ export default async function handler(
   }
 
   try {
-    const { user_id } = req.query;
-
-    if (!user_id || typeof user_id !== 'string') {
-      console.error('Delete profile error: No user_id provided');
-      return res.status(400).json({ error: 'User ID is required' });
+    // Whose account to delete comes only from the caller's verified login,
+    // never from an id in the request, so people can only delete themselves.
+    const token = req.headers.authorization?.match(/^Bearer (.+)$/i)?.[1];
+    if (!token) {
+      return res.status(401).json({ error: 'Not signed in' });
     }
+
+    const { data: { user }, error: userError } = await supabase.auth.getUser(token);
+    if (userError || !user) {
+      return res.status(401).json({ error: 'Not signed in' });
+    }
+    const user_id = user.id;
 
     // Delete from profiles table
     const { error: profileError } = await supabase
