@@ -28,8 +28,9 @@ export function DeleteProfileDialog() {
         throw new Error('No session found');
       }
 
-      const response = await fetch(`/api/delete-profile?user_id=${session.user.id}`, {
+      const response = await fetch('/api/delete-profile', {
         method: 'DELETE',
+        headers: { Authorization: `Bearer ${session.access_token}` },
       });
 
       if (!response.ok) {
