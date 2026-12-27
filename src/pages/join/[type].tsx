@@ -5,6 +5,7 @@ import { CrestBuilder } from "@/components/join/CrestBuilder";
 import { Letter } from "@/components/join/Letter";
 import { Quest } from "@/components/join/Quest";
 import type { ProfileType } from "@/lib/profileRules";
+import { nextStep } from "@/lib/journey";
 import { useSignUp } from "@/lib/signUp";
 import { supabase } from "@/lib/supabase";
 
@@ -19,19 +20,13 @@ export default function JoinType() {
 
   useEffect(() => {
     const checkAccount = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        router.push("/auth");
+      const step = await nextStep();
+      if (step !== "/join") {
+        router.replace(step);
         return;
       }
-      // Someone who already has a profile edits it in Settings instead.
-      const { data: existing } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("id", session.user.id)
-        .maybeSingle();
-      if (existing) router.push("/settings");
-      else setUserId(session.user.id);
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) setUserId(session.user.id);
     };
     checkAccount();
     // Once, on arrival: checking again after joining would skip the last screen.
