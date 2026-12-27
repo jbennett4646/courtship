@@ -9,11 +9,13 @@ import { useToast } from '@/components/ui/use-toast';
 import { GoGear } from "react-icons/go";
 import { GiCrownedHeart, GiNestedHearts, GiHeartKey, GiTiedScroll } from "react-icons/gi";
 import { cn } from '@/lib/utils';
+import { useUnreadCounts } from '@/hooks/useUnreadCounts';
 
 const Header = () => {
   const router = useRouter();
   const { toast } = useToast();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const { total: unread } = useUnreadCounts(isLoggedIn);
   const isJoinPage = router.pathname.startsWith('/join');
   const isAuthPage = router.pathname === '/auth';
 
@@ -45,7 +47,7 @@ const Header = () => {
     }
   };
 
-  const NavButton = ({ href, icon: Icon, label, onClick }: { href?: string; icon: any; label: string; onClick?: () => void }) => {
+  const NavButton = ({ href, icon: Icon, label, badge = 0, onClick }: { href?: string; icon: any; label: string; badge?: number; onClick?: () => void }) => {
     const content = (
       <Button
         variant="ghost"
@@ -56,7 +58,17 @@ const Header = () => {
         )}
         onClick={onClick}
       >
-        <Icon className="h-5 w-5 text-rose-500" />
+        <span className={cn("relative", badge > 0 && "sm:mr-1.5")}>
+          <Icon className="h-5 w-5 text-rose-500" />
+          {badge > 0 && (
+            <span
+              aria-label={`${badge} unread`}
+              className="absolute -right-2.5 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[11px] font-semibold leading-none text-white"
+            >
+              {badge > 99 ? '99+' : badge}
+            </span>
+          )}
+        </span>
         <span className="text-xs sm:text-sm">{label}</span>
       </Button>
     );
@@ -77,6 +89,7 @@ const Header = () => {
               href="/messages"
               icon={GiTiedScroll}
               label="Messages"
+              badge={unread}
             />
           )}
           <NavButton 
