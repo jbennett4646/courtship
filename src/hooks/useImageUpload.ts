@@ -27,7 +27,10 @@ export function useImageUpload(onUploadComplete: (url: string) => void) {
 
     setUploading(true);
     try {
-      const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${file.type.split("/")[1]}`;
+      // Each member's photos share a folder, so deleting the account can remove them.
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error("Not signed in");
+      const path = `${session.user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${file.type.split("/")[1]}`;
       const bucket = supabase.storage.from("profile-images");
       const { error } = await bucket.upload(path, file);
       if (error) throw error;

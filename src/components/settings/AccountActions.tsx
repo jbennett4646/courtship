@@ -85,7 +85,7 @@ export function AccountActions({ email }: { email: string }) {
     },
     delete: {
       title: "Delete your profile?",
-      text: "Your profile and your sign-in will be gone for good. This cannot be undone. Messages you have already sent stay with the people you sent them to.",
+      text: "Your profile, photos and sign-in will be gone for good. This cannot be undone. Messages you have already sent stay with the people you sent them to.",
       yes: "Delete my profile",
       done: "",
     },
