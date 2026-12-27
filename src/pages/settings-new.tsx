@@ -59,7 +59,7 @@ const KNIGHT_DISTINCTIVE_FEATURES = [
   "Defined cheekbones",
   "Muscular build",
   "Veined forearms",
-  "Tapered torso (V-shaped)",
+  "Tapered torso (v-shaped)",
   "6-pack",
   "Strong grip"
 ] as const;
