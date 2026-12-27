@@ -7,6 +7,8 @@ const MESSAGES: Record<string, string> = {
   over_email_send_rate_limit: "Too many emails have been requested. Please wait a while and try again.",
   over_request_rate_limit: "Too many attempts. Please wait a few minutes and try again.",
   email_address_not_authorized: "We couldn't send a confirmation email. Please try again later.",
+  email_exists: "That email already has an account here.",
+  email_address_invalid: "That doesn't look like a working email address. Please check it.",
   same_password: "Please choose a password you haven't used here before.",
 }
 
@@ -46,6 +48,14 @@ export async function sendPasswordReset(email: string) {
   return supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${window.location.origin}/auth/reset`,
   })
+}
+
+// The sign-in email changes only after the link in the email is tapped.
+export async function changeEmail(email: string) {
+  return supabase.auth.updateUser(
+    { email },
+    { emailRedirectTo: `${window.location.origin}/settings` }
+  )
 }
 
 export async function signOut() {

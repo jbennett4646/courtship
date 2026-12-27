@@ -4,12 +4,13 @@ import { supabase } from '@/lib/supabase'
 
 interface ImageUploadProps {
   onUploadComplete: (url: string) => void;
+  buttonLabel?: string; // shows one button instead of the browser's file box
 }
 
 // Naming the formats also makes iPhones convert their photos to JPEG.
 const FORMATS = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 
-export function ImageUpload({ onUploadComplete }: ImageUploadProps) {
+export function ImageUpload({ onUploadComplete, buttonLabel }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
 
@@ -55,6 +56,11 @@ export function ImageUpload({ onUploadComplete }: ImageUploadProps) {
     <div>
       {uploading ? (
         <div role="status">Uploading...</div>
+      ) : buttonLabel ? (
+        <label className="inline-flex min-h-[44px] cursor-pointer items-center rounded-lg border border-stone-400 bg-white px-3.5 font-semibold hover:bg-stone-50 focus-within:ring-2 focus-within:ring-rose-700">
+          {buttonLabel}
+          <input type="file" accept={FORMATS.join(',')} onChange={uploadImage} className="sr-only" />
+        </label>
       ) : (
         <Input type="file" accept={FORMATS.join(',')} aria-label="Choose a photo" onChange={uploadImage} />
       )}
