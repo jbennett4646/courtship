@@ -185,6 +185,7 @@ export default function PrivacyPolicy() {
         <title>Privacy Policy | Courtingly</title>
         <meta name="description" content="How Courtingly collects, uses and protects your information" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="preload" href="/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </Head>
       <Fonts families="family=Grenze+Gotisch:wght@500" />
       {/* The header and footer stay put; only the paper between them moves. */}
@@ -193,7 +194,7 @@ export default function PrivacyPolicy() {
         <main
           ref={page}
           tabIndex={-1}
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#4c0519] outline-none [--read:0] [--turn:0px] [scrollbar-color:#a8576b_#4c0519] motion-safe:scroll-smooth print:overflow-visible print:bg-white"
+          className="min-h-0 flex-1 overflow-y-auto font-alegreya lining-nums overscroll-contain bg-[#4c0519] outline-none [--read:0] [--turn:0px] [scrollbar-color:#a8576b_#4c0519] motion-safe:scroll-smooth print:overflow-visible print:bg-white"
         >
           <div className="mx-auto flex max-w-[1120px] justify-center gap-14 px-2 sm:px-6 lg:px-10">
             <nav aria-label="Sections of this policy" className="sticky top-0 hidden w-[250px] shrink-0 self-start pt-24 lg:block print:hidden">

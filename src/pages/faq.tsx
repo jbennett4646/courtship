@@ -28,12 +28,13 @@ export default function FAQPage() {
         <title>Questions and answers | Courtingly</title>
         <meta name="description" content="How Courtingly works: joining, courtship, privacy and more" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="preload" href="/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </Head>
       <div className="flex h-[100dvh] min-h-[720px] flex-col bg-white">
         <Header />
-        <main className="flex min-h-0 flex-1 flex-col-reverse bg-[#9bd1ff] text-stone-900 lg:flex-row lg:gap-11 lg:px-12 lg:pt-9 xl:px-20">
+        <main className="font-alegreya lining-nums flex min-h-0 flex-1 flex-col-reverse bg-[#9bd1ff] text-stone-900 lg:flex-row lg:gap-11 lg:px-12 lg:pt-9 xl:px-20">
           <div className="flex h-[186px] shrink-0 flex-col bg-stone-900 pt-3.5 lg:h-auto lg:w-[400px] lg:bg-transparent lg:pt-0">
-            <h1 className="sr-only lg:not-sr-only lg:!mb-5 lg:text-[46px] lg:font-extrabold lg:leading-none lg:tracking-tight">Ask a knight</h1>
+            <h1 className="sr-only lg:not-sr-only lg:!mb-5 lg:text-[46px] lg:font-extrabold lg:leading-none lg:tracking-[-0.01em]">Ask a knight</h1>
             <ul ref={list} className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-3.5 pb-5 lg:px-1 lg:pb-8">
               {FAQ.map(({ question }, i) => (
                 <li key={question}>
@@ -56,7 +57,7 @@ export default function FAQPage() {
           <div className="flex min-h-0 min-w-0 flex-1 flex-col px-3.5 pt-3.5 lg:px-0 lg:pt-0">
             <div className="relative flex min-h-0 max-w-[900px] flex-col rounded-[26px] bg-white lg:rounded-[34px]">
               <div ref={answer} aria-live="polite" className="overflow-y-auto overscroll-contain px-5 pb-3 pt-5 lg:px-10 lg:pb-5 lg:pt-9">
-                <h2 className="mb-3 text-[27px] font-extrabold leading-[1.05] tracking-tight lg:mb-4 lg:text-[38px]">{FAQ[at].question}</h2>
+                <h2 className="mb-3 text-[27px] font-extrabold leading-[1.05] tracking-[-0.01em] lg:mb-4 lg:text-[38px]">{FAQ[at].question}</h2>
                 <div className="space-y-3 text-[17px] leading-relaxed lg:text-[19px]">
                   {FAQ[at].answer.map(({ text, steps }) => (
                     <div key={text}>
