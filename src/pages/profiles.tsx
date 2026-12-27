@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/router";
 import Head from "next/head";
 import Header from "@/components/Header";
 import { LadyProfileCard } from "@/components/LadyProfileCard";
@@ -9,31 +10,46 @@ import { GiLockedHeart } from "react-icons/gi";
 import { getProfiles, type Profile } from "@/lib/supabase";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, SlidersHorizontal } from "lucide-react";
+import { ProfileFilters } from "@/components/ProfileFilters";
+import { ProfileGrid } from "@/components/ProfileGrid";
 import {
-  ProfileFilters,
-  EMPTY_FILTERS,
-  matchesFilters,
-  type ProfileFilterState,
+  isItemSet,
+  rankProfiles,
+  type FilterItem,
   type TargetType,
-} from "@/components/ProfileFilters";
+} from "@/lib/profileFilters";
+import { cn } from "@/lib/utils";
 
 type FilterType = "knight" | "lady" | "patriarch" | "my-profile";
 
+const NOUNS: Record<TargetType, [string, string]> = {
+  lady: ["lady", "ladies"],
+  knight: ["knight", "knights"],
+  patriarch: ["patriarch", "patriarchs"],
+};
+
 export default function Profiles() {
+  const router = useRouter();
   const [filter, setFilter] = useState<FilterType | null>(null);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [userType, setUserType] = useState<FilterType | null>(null);
-  const [currentProfileIndex, setCurrentProfileIndex] = useState(0);
+  // The person whose full profile is open; null shows everyone.
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
-  const [filters, setFilters] = useState<ProfileFilterState>(EMPTY_FILTERS);
+  const [items, setItems] = useState<FilterItem[]>([]);
+  const [filtersOpen, setFiltersOpen] = useState(false); // phone only
+  const hasLoaded = useRef(false);
+  const openedFromLink = useRef(false);
+  const listScroll = useRef(0);
 
   useEffect(() => {
     const fetchUserAndProfiles = async () => {
       try {
-        setLoading(true);
+        // Later refreshes happen quietly so an open panel or profile stays put.
+        if (!hasLoaded.current) setLoading(true);
         setError(null);
         
         // Get current user
@@ -76,6 +92,7 @@ export default function Profiles() {
         const data = await getProfiles();
         if (data) {
           setProfiles(data);
+          hasLoaded.current = true;
         }
       } catch (err) {
         console.error('Error fetching profiles:', err);
@@ -108,8 +125,8 @@ export default function Profiles() {
       ? (filter as TargetType)
       : 'knight';
 
-  // Filter profiles based on user type and selected filter
-  const filteredProfiles = profiles.filter(profile => {
+  // Who this person may see, before their own filters are applied.
+  const visibleProfiles = profiles.filter((profile) => {
     if (!userType || !filter || !currentUserId) return false;
 
     // Show only current user's profile when "my-profile" is selected
@@ -118,35 +135,67 @@ export default function Profiles() {
     }
 
     // Role-based visibility
-    let visible = false;
     if (userType === 'knight') {
       // Knights can view ladies and patriarchs
-      visible = profile.type === filter && (filter === 'lady' || filter === 'patriarch');
-    } else if (userType === 'lady') {
-      // Ladies can only view knights
-      visible = profile.type === 'knight';
-    } else if (userType === 'patriarch') {
-      // Patriarchs can only view knights
-      visible = profile.type === 'knight';
+      return profile.type === filter && (filter === 'lady' || filter === 'patriarch');
     }
-    if (!visible) return false;
-
-    // Apply the basics filters (age, location, race, height, body type)
-    return matchesFilters(profile, filters);
+    // Ladies and patriarchs can only view knights
+    return profile.type === 'knight';
   });
 
-  // Reset current profile index when filtered profiles change
-  useEffect(() => {
-    if (currentProfileIndex >= filteredProfiles.length) {
-      setCurrentProfileIndex(0);
-    }
-  }, [filteredProfiles.length, currentProfileIndex]);
+  const ranked = rankProfiles(visibleProfiles, targetType ? items : []);
+  const activeCount = items.filter(isItemSet).length;
+  const hasNiceToHaves = items.some((i) => !i.must && isItemSet(i));
+  const selectedIndex = ranked.findIndex((r) => r.profile.id === selectedId);
+  const ownProfile = filter === 'my-profile' ? visibleProfiles[0] : undefined;
+  const openProfile = ownProfile ?? ranked[selectedIndex]?.profile;
 
-  // Clear filters when the toggle changes, since some options (e.g. body type)
-  // are specific to the type of profile being viewed.
+  const countLabel = targetType
+    ? `${ranked.length} ${NOUNS[targetType][ranked.length === 1 ? 0 : 1]}`
+    : '';
+
+  // Filters are specific to the type of profile being viewed, so switching
+  // the toggle starts over.
+  const changeFilter = (next: FilterType) => {
+    setFilter(next);
+    setItems([]);
+    setSelectedId(null);
+  };
+
+  const showProfile = (id: string) => {
+    listScroll.current = window.scrollY;
+    setSelectedId(id);
+    window.scrollTo(0, 0);
+  };
+
+  const closeProfile = () => {
+    setSelectedId(null);
+    // Return to the same place in the list.
+    requestAnimationFrame(() => window.scrollTo(0, listScroll.current));
+  };
+
+  // /profiles?view=<id> opens one person directly (linked from Messages).
   useEffect(() => {
-    setFilters(EMPTY_FILTERS);
-  }, [filter]);
+    const id = router.query.view;
+    if (openedFromLink.current || typeof id !== 'string' || !userType) return;
+    const target = profiles.find((p) => p.id === id);
+    if (!target) return;
+    openedFromLink.current = true;
+    const allowed =
+      userType === 'knight' ? target.type !== 'knight' : target.type === 'knight';
+    if (!allowed) return;
+    setFilter(target.type);
+    setSelectedId(id);
+  }, [router.query.view, profiles, userType]);
+
+  // The phone filter panel covers the page, so stop the page behind scrolling.
+  useEffect(() => {
+    if (!filtersOpen) return;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [filtersOpen]);
 
   const renderToggleGroup = () => {
     if (!userType) return null;
@@ -182,7 +231,7 @@ export default function Profiles() {
         type="single"
         value={filter || undefined}
         onValueChange={(value) => {
-          if (value) setFilter(value as FilterType);
+          if (value) changeFilter(value as FilterType);
         }}
         className="border rounded-lg p-1 inline-flex justify-center"
       >
@@ -191,18 +240,12 @@ export default function Profiles() {
     );
   };
 
-  const handlePrevProfile = () => {
-    if (filteredProfiles.length === 0) return;
-    setCurrentProfileIndex((prev) => 
-      prev > 0 ? prev - 1 : filteredProfiles.length - 1
-    );
-  };
-
-  const handleNextProfile = () => {
-    if (filteredProfiles.length === 0) return;
-    setCurrentProfileIndex((prev) => 
-      prev < filteredProfiles.length - 1 ? prev + 1 : 0
-    );
+  // Step through the ranked list from an open profile, wrapping at the ends.
+  const step = (by: number) => {
+    if (ranked.length === 0) return;
+    const next = (selectedIndex + by + ranked.length) % ranked.length;
+    setSelectedId(ranked[next].profile.id);
+    window.scrollTo(0, 0);
   };
 
   const renderProfile = (profile: Profile, isOwnProfile: boolean) => {
@@ -230,21 +273,13 @@ export default function Profiles() {
       </Head>
       <div className="bg-background min-h-screen flex flex-col">
         <Header />
-        <main className="flex-1 container mx-auto py-8 px-4">
+        <main className="flex-1 container mx-auto py-6 sm:py-8 px-4">
           <h1 className="text-3xl font-bold text-center mb-8">Noble Souls Seeking Connection</h1>
           
           {userType && (
             <div className="flex justify-center mb-8">
               {renderToggleGroup()}
             </div>
-          )}
-
-          {userType && targetType && !loading && !error && (
-            <ProfileFilters
-              targetType={targetType}
-              filters={filters}
-              onChange={setFilters}
-            />
           )}
 
           {loading && (
@@ -260,82 +295,95 @@ export default function Profiles() {
             </div>
           )}
 
-          {!loading && !error && filteredProfiles.length === 0 && userType && (
-            <div className="text-center py-8">
-              <p className="text-lg">No profiles found</p>
-            </div>
-          )}
-
-          {!loading && !error && filteredProfiles.length > 0 && (
-            <>
-              {/* Desktop View */}
-              <div className="hidden md:flex flex-col gap-8">
-                <div className="grid gap-8">
-                  {renderProfile(
-                    filteredProfiles[currentProfileIndex],
-                    filteredProfiles[currentProfileIndex]?.id === currentUserId
-                  )}
+          {!loading && !error && userType && openProfile && (
+            <div className={cn(!ownProfile && "pb-24 md:pb-0")}>
+              {!ownProfile && (
+                <div className="mx-auto mb-4 max-w-4xl">
+                  <Button variant="outline" className="h-11 rounded-full" onClick={closeProfile}>
+                    <ArrowLeft className="h-4 w-4" />
+                    Back to everyone
+                  </Button>
                 </div>
-                
-                {/* Desktop Navigation */}
-                <div className="flex justify-center items-center gap-4 py-4">
+              )}
+              {renderProfile(openProfile, openProfile.id === currentUserId)}
+              {!ownProfile && (
+                <div className="fixed bottom-0 left-0 right-0 z-20 flex items-center justify-center gap-4 border-t bg-background p-4 md:static md:border-0">
                   <Button
                     variant="outline"
                     size="icon"
-                    onClick={handlePrevProfile}
-                    className="h-10 w-10"
+                    aria-label="Previous profile"
+                    onClick={() => step(-1)}
+                    className="h-11 w-11"
                   >
                     <ChevronLeft className="h-6 w-6" />
                   </Button>
                   <span className="text-sm font-medium">
-                    {currentProfileIndex + 1} / {filteredProfiles.length}
+                    {selectedIndex + 1} / {ranked.length}
                   </span>
                   <Button
                     variant="outline"
                     size="icon"
-                    onClick={handleNextProfile}
-                    className="h-10 w-10"
+                    aria-label="Next profile"
+                    onClick={() => step(1)}
+                    className="h-11 w-11"
                   >
                     <ChevronRight className="h-6 w-6" />
                   </Button>
                 </div>
-              </div>
+              )}
+            </div>
+          )}
 
-              {/* Mobile View */}
-              <div className="md:hidden">
-                <div className="relative pb-32">
-                  {renderProfile(
-                    filteredProfiles[currentProfileIndex],
-                    filteredProfiles[currentProfileIndex]?.id === currentUserId
+          {!loading && !error && userType && targetType && (
+            // Kept mounted while a profile is open so the panel keeps its place.
+            <div className={cn("lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start lg:gap-8", openProfile && "hidden lg:hidden")}>
+              <aside
+                className={cn(
+                  "bg-background lg:sticky lg:top-4 lg:block lg:h-[calc(100vh-2rem)] lg:max-h-[820px] lg:overflow-hidden lg:rounded-2xl lg:border",
+                  filtersOpen ? "fixed inset-0 z-50 h-[100dvh]" : "hidden"
+                )}
+              >
+                <ProfileFilters
+                  key={targetType}
+                  targetType={targetType}
+                  items={items}
+                  onChange={setItems}
+                  onClose={() => setFiltersOpen(false)}
+                  closeLabel={ranked.length ? `Show ${countLabel}` : "No matches yet"}
+                />
+              </aside>
+
+              <section>
+                <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <h2 className="text-xl font-bold">{countLabel}</h2>
+                  {hasNiceToHaves && ranked.length > 0 && (
+                    <span className="hidden text-muted-foreground sm:inline">
+                      Most nice to haves first
+                    </span>
                   )}
-
-                  {/* Fixed Navigation */}
-                  <div className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t p-4">
-                    <div className="flex justify-center items-center gap-4">
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={handlePrevProfile}
-                        className="h-10 w-10"
-                      >
-                        <ChevronLeft className="h-6 w-6" />
-                      </Button>
-                      <span className="text-sm font-medium">
-                        {currentProfileIndex + 1} / {filteredProfiles.length}
-                      </span>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={handleNextProfile}
-                        className="h-10 w-10"
-                      >
-                        <ChevronRight className="h-6 w-6" />
-                      </Button>
-                    </div>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setFiltersOpen(true)}
+                    className="ml-auto flex min-h-[44px] items-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground lg:hidden"
+                  >
+                    <SlidersHorizontal className="h-4 w-4" />
+                    {activeCount ? `Filters (${activeCount})` : "Filters"}
+                  </button>
                 </div>
-              </div>
-            </>
+                {ranked.length > 0 ? (
+                  <ProfileGrid people={ranked} onOpen={showProfile} />
+                ) : (
+                  <div className="py-16 text-center">
+                    <p className="text-lg font-semibold">
+                      {activeCount ? "No one has every must have" : "No profiles found"}
+                    </p>
+                    {activeCount > 0 && (
+                      <p className="text-muted-foreground">Try changing one to a nice to have.</p>
+                    )}
+                  </div>
+                )}
+              </section>
+            </div>
           )}
         </main>
       </div>

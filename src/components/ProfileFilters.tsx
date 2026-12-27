@@ -1,826 +1,344 @@
 import React, { useState } from "react";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Plus, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { SlidersHorizontal, ChevronDown, X } from "lucide-react";
+  HEIGHT_OPTIONS,
+  describeItem,
+  getCriterion,
+  isItemSet,
+  newFilterItem,
+  sectionsFor,
+  type FilterItem,
+  type TargetType,
+} from "@/lib/profileFilters";
 
-export type TargetType = "knight" | "lady" | "patriarch";
+// Long lists (skills, values) start short, with a "Show all" button.
+const SHORT_LIST = 8;
 
-// An option: `value` is the exact string stored on the profile; `label` is the
-// (often shorter) text shown in the UI.
-type Opt = { value: string; label: string };
-const opt = (value: string, label?: string): Opt => ({
-  value,
-  label: label ?? value,
-});
+const chip =
+  "min-h-[44px] rounded-full border px-4 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500";
+const field =
+  "h-11 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500";
+const iconButton =
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500";
 
-// ---------------------------------------------------------------------------
-// Option lists. These mirror the exact strings used in the join questionnaires
-// so filtering matches what is actually stored on each profile.
-// ---------------------------------------------------------------------------
-
-export const RACE_OPTIONS = ["White", "Black", "Hispanic", "Asian", "Mixed"];
-
-// Heights ordered low -> high so the min/max range filter works by index.
-export const HEIGHT_OPTIONS = [
-  "Below 5'0",
-  "5'0",
-  "5'1",
-  "5'2",
-  "5'3",
-  "5'4",
-  "5'5",
-  "5'6",
-  "5'7",
-  "5'8",
-  "5'9",
-  "5'10",
-  "5'11",
-  "6'0",
-  "Above 6'0",
-];
-
-const KNIGHT_BODY_TYPES = [
-  "Athletic and strong",
-  "Broad-shouldered and fit",
-  "Tall and athletic",
-  "Average build",
-  "Obese",
-];
-const LADY_BODY_TYPES = [
-  "Graceful and feminine",
-  "Petite and elegant",
-  "Average build",
-  "Obese",
-];
-
-const DENOMINATIONS = [
-  "Baptist",
-  "Catholic",
-  "Lutheran",
-  "Presbyterian",
-  "Eastern Orthodox",
-  "Pentecostal",
-  "Non-Denominational",
-  "Methodist",
-];
-const HAIR_COLORS = ["Black", "Brown", "Blonde", "Red", "Gray"];
-const EYE_COLORS = ["Amber", "Blue", "Brown", "Gray", "Green", "Hazel"];
-
-// Shared single-select option sets (identical strings across knight & lady).
-const BAPTIZED = [
-  opt("I have been baptized", "Baptized"),
-  opt("I have not been baptized", "Not baptized"),
-];
-const VIRTUE = [
-  opt("My virtue is unclaimed", "Unclaimed"),
-  opt("My virtue has been claimed", "Claimed"),
-];
-const ALCOHOL = [
-  opt("Never drank alcohol", "Never"),
-  opt("Drank alcohol in the past", "In the past"),
-  opt("Drink alcohol socially", "Socially"),
-  opt("Drink alcohol regularly", "Regularly"),
-];
-const SMOKING = [
-  opt("Never smoked cigarettes", "Never"),
-  opt("Smoked cigarettes in the past", "In the past"),
-  opt("Smoke cigarettes", "Currently"),
-];
-const DRUGS = [
-  opt("Never used drugs", "Never"),
-  opt("Used drugs in the past", "In the past"),
-  opt("Use drugs occasionally", "Occasionally"),
-  opt("Use drugs regularly", "Regularly"),
-];
-const TATTOOS = [
-  opt("Yes, visible tattoos", "Visible"),
-  opt("Yes, hidden tattoos", "Hidden"),
-  opt("No tattoos", "None"),
-];
-const PIERCINGS = [
-  opt("Ears pierced only", "Ears only"),
-  opt("Multiple piercings", "Multiple"),
-  opt("No piercings", "None"),
-];
-const APPEARANCE_IMPORTANCE = [
-  opt("Physical appearance and fitness are top priorities for me", "Top priority"),
-  opt("I value staying fit and healthy", "Values fitness"),
-  opt(
-    "Physical appearance and fitness are not major priorities in my life",
-    "Not a priority"
-  ),
-];
-const MARITAL_HEADSHIP = [
-  opt(
-    "I believe in God's ordained hierarchy: Christ as the head of man, man as the head of woman, and together submitting to Christ's will (1 Corinthians 11:3)",
-    "Biblical hierarchy (male headship)"
-  ),
-  opt(
-    "Partnership (husband and wife make decisions equally)",
-    "Equal partnership"
-  ),
-  opt(
-    "Matriarchal Leadership (wife as decision-maker)",
-    "Matriarchal leadership"
-  ),
-];
-const DIVORCE = [
-  opt(
-    "Marriage is eternal; divorce is only acceptable in cases of adultery",
-    "Only for adultery"
-  ),
-  opt(
-    "Divorce can be justified if the relationship is no longer fulfilling to me",
-    "If unfulfilling"
-  ),
-];
-const FAMILY_GOALS = [
-  opt("Large family (4+ children)"),
-  opt("Medium family (2-3 children)"),
-  opt("Small family (1-2 children)"),
-  opt("Open to God's plan"),
-];
-const WEDDING = [
-  opt(
-    "I intend to have a religious wedding ceremony in a church before God",
-    "Religious ceremony"
-  ),
-  opt(
-    "I prefer a civil ceremony without religious elements",
-    "Civil ceremony"
-  ),
-];
-
-const collegeOptions = (t: TargetType): Opt[] => {
-  if (t === "patriarch") {
-    return [
-      opt("Yes, she has completed college", "Completed college"),
-      opt("Yes, she is currently attending college", "Currently in college"),
-      opt("No, but she plans to attend college", "Plans to attend"),
-      opt("No, and she does not plan to attend college", "Not planning to"),
-    ];
-  }
-  return [
-    opt("Yes, I have completed college", "Completed college"),
-    opt("Yes, I am currently attending college", "Currently in college"),
-    opt("No, but I plan to attend college", "Plans to attend"),
-    opt("No, and I do not plan to attend college", "Not planning to"),
-  ];
-};
-
-const workPreferenceOptions = (t: TargetType): Opt[] => {
-  if (t === "lady") {
-    return [
-      opt(
-        "I believe a woman's primary calling is to care for her home and family, and I prefer not to work outside the home",
-        "Prefers to stay home"
-      ),
-      opt(
-        "I am open to working outside the home if it supports my family or husband's leadership",
-        "Open to working"
-      ),
-      opt(
-        "I believe women should have the freedom to pursue a career or work outside the home as they choose",
-        "Wants freedom to work"
-      ),
-    ];
-  }
-  return [
-    opt(
-      "I believe a woman's primary calling is to care for her home and family, and I prefer my wife not to work outside the home",
-      "Prefers wife at home"
-    ),
-    opt(
-      "I am open to my wife working outside the home if it supports our family or my leadership",
-      "Open to wife working"
-    ),
-    opt(
-      "I believe women should have the freedom to pursue a career or work outside the home as they choose",
-      "Supports wife's career"
-    ),
-  ];
-};
-
-const lastNameOptions = (t: TargetType): Opt[] => {
-  if (t === "lady") {
-    return [
-      opt("I will take my husband's last name", "Will take his name"),
-      opt(
-        "I plan to hyphenate my last name with my husband's",
-        "Plans to hyphenate"
-      ),
-    ];
-  }
-  return [
-    opt("I expect my wife to take my last name", "Expects wife to take his name"),
-    opt("I am open to hyphenation", "Open to hyphenation"),
-  ];
-};
-
-// Lady-only domestic fields
-const CHASTITY = [
-  opt("Committed to chastity until marriage", "Chaste until marriage"),
-  opt(
-    "Sex can be appropriate when committed to marriage",
-    "OK when committed"
-  ),
-];
-const WEARS_DRESSES = [
-  opt("I like wearing dresses and skirts", "Likes dresses/skirts"),
-  opt("I don't like wearing dresses and skirts", "Doesn't like dresses"),
-];
-const MODESTY = [
-  opt("Modesty is central to my clothing choices", "Central to dress"),
-  opt(
-    "Modesty doesn't significantly influence how I dress",
-    "Not a focus"
-  ),
-];
-const COOKING = [
-  opt("I like cooking and preparing meals", "Enjoys cooking"),
-  opt("I don't like cooking and preparing meals", "Doesn't enjoy cooking"),
-  opt("I am willing to learn to cook and prepare meals", "Willing to learn"),
-];
-const HOMEMAKER = [
-  opt(
-    "I value being a homemaker and caring for our family",
-    "Values homemaking"
-  ),
-  opt("I don't see myself in the homemaker role", "Not a homemaker"),
-];
-const PROVIDER = [
-  opt("I value having a provider for our family", "Values a provider"),
-  opt("I don't see a provider role as necessary", "Provider not necessary"),
-];
-const HOMESCHOOL = [
-  opt("Very comfortable homeschooling our children", "Comfortable"),
-  opt("Not comfortable homeschooling our children", "Not comfortable"),
-  opt(
-    "I'm willing to learn how to homeschool our children",
-    "Willing to learn"
-  ),
-];
-const PREGNANCY = [
-  opt("Never intentionally ended a pregnancy", "No prior abortion"),
-  opt("Have intentionally ended a pregnancy", "Has ended a pregnancy"),
-];
-const DAYCARE = [
-  opt(
-    "I won't use a daycare and I will personally care for my children at home, as this is a woman's primary calling, with trusted family members stepping in to assist occasionally as needed",
-    "Will care for kids at home"
-  ),
-  opt(
-    "I believe daycare can be used in moderation to balance my career, as long as my children's needs remain my top priority",
-    "Open to daycare in moderation"
-  ),
-];
-
-// Patriarch-only suitor / daughter preference fields
-const DENOM_PREF = [
-  opt("Alignment with our denomination is required", "Same denomination required"),
-  opt(
-    "Preferable, but other Christian denominations are acceptable",
-    "Prefers same, flexible"
-  ),
-  opt("Denomination alignment is not a requirement", "No requirement"),
-];
-const PREFERRED_AGE = [opt("20-29 years old"), opt("30-35 years old")];
-const CAREER_PREF = [
-  opt(
-    "Suitor must excel in a prestigious career (e.g., law, medicine, finance)",
-    "Prestigious career"
-  ),
-  opt("A stable job or career is essential", "Stable career"),
-  opt("A willingness to work hard and provide", "Hardworking provider"),
-];
-const EDUCATION_PREF = [
-  opt("Advanced degree from a respected institution", "Advanced degree"),
-  opt("College degree is preferred", "College preferred"),
-  opt("No educational requirements", "No requirement"),
-];
-const DESIRED_QUALITIES = [
-  opt(
-    "Proven leadership, exceptional character, and the ability to fulfill the role of head of the household",
-    "Proven leadership & character"
-  ),
-  opt(
-    "Stable career, family-oriented, and tireless work ethic",
-    "Stable career & work ethic"
-  ),
-  opt(
-    "Respect for traditional values and commitment to biblical principles",
-    "Traditional/biblical values"
-  ),
-];
-const DOWRY = [
-  opt(
-    "A substantial dowry, including financial assets or land",
-    "Substantial dowry"
-  ),
-  opt("Financial provisions will be included", "Some financial provisions"),
-  opt("Dowry not included", "No dowry"),
-];
-const COURTSHIP = [
-  opt(
-    "Direct oversight and approval of every stage of the courtship, including the suitor's initial intentions, family background, and adherence to our family's values",
-    "Direct oversight of every stage"
-  ),
-  opt(
-    "Active involvement, including meetings with the suitor and his family",
-    "Active involvement & meetings"
-  ),
-  opt(
-    "Moderate involvement, with regular updates and discussions",
-    "Moderate involvement & updates"
-  ),
-];
-
-const asOpts = (vals: string[]): Opt[] => vals.map((v) => opt(v));
-
-// ---------------------------------------------------------------------------
-// Field configuration. Each field maps to a profile property; `types` controls
-// which profile types it appears for; `options` can vary by type.
-// ---------------------------------------------------------------------------
-
-type FieldDef = {
-  key: string; // also the profile property name
-  label: string;
-  types: TargetType[];
-  isArray?: boolean;
-  options: (t: TargetType) => Opt[];
-};
-
-const ALL: TargetType[] = ["knight", "lady", "patriarch"];
-const KL: TargetType[] = ["knight", "lady"];
-
-const SECTIONS: { title: string; fields: FieldDef[] }[] = [
-  {
-    title: "Appearance",
-    fields: [
-      { key: "hair_color", label: "Hair color", types: ALL, options: () => asOpts(HAIR_COLORS) },
-      { key: "eye_color", label: "Eye color", types: ALL, options: () => asOpts(EYE_COLORS) },
-    ],
-  },
-  {
-    title: "Faith & Values",
-    fields: [
-      { key: "denomination", label: "Denomination", types: ALL, options: () => asOpts(DENOMINATIONS) },
-      { key: "baptized", label: "Baptism", types: KL, options: () => BAPTIZED },
-      { key: "virtue_status", label: "Virtue", types: KL, options: () => VIRTUE },
-      { key: "college_education", label: "College education", types: ALL, options: collegeOptions },
-      { key: "marital_headship", label: "Marital headship", types: KL, options: () => MARITAL_HEADSHIP },
-      { key: "divorce_beliefs", label: "Divorce beliefs", types: KL, options: () => DIVORCE },
-    ],
-  },
-  {
-    title: "Lifestyle",
-    fields: [
-      { key: "alcohol_consumption", label: "Alcohol", types: KL, options: () => ALCOHOL },
-      { key: "smoking_status", label: "Smoking", types: KL, options: () => SMOKING },
-      { key: "drug_usage", label: "Drug use", types: KL, options: () => DRUGS },
-      { key: "tattoos", label: "Tattoos", types: KL, options: () => TATTOOS },
-      { key: "piercings", label: "Piercings", types: KL, options: () => PIERCINGS },
-      {
-        key: "pornography_consumption",
-        label: "Pornography",
-        types: ["knight"],
-        options: () => [
-          opt("No, never", "Never"),
-          opt("I have, but no longer do", "In the past, no longer"),
-          opt("Yes, occasionally", "Occasionally"),
-          opt("Yes, frequently", "Frequently"),
-        ],
-      },
-      {
-        key: "physical_appearance_importance",
-        label: "Appearance importance",
-        types: KL,
-        options: () => APPEARANCE_IMPORTANCE,
-      },
-    ],
-  },
-  {
-    title: "Marriage & Family",
-    fields: [
-      { key: "family_goals", label: "Family goals", types: KL, options: () => FAMILY_GOALS },
-      { key: "wedding_ceremony_preference", label: "Wedding ceremony", types: KL, options: () => WEDDING },
-      { key: "work_preference", label: "Work preference", types: KL, options: workPreferenceOptions },
-      { key: "wife_lastname_preference", label: "Last name", types: KL, options: lastNameOptions },
-    ],
-  },
-  {
-    title: "Homemaking & Domestic",
-    fields: [
-      { key: "chastity_preference", label: "Chastity", types: ["lady"], options: () => CHASTITY },
-      { key: "wears_dresses", label: "Dresses & skirts", types: ["lady"], options: () => WEARS_DRESSES },
-      { key: "modesty_importance", label: "Modesty", types: ["lady"], options: () => MODESTY },
-      { key: "enjoys_cooking_cleaning", label: "Cooking", types: ["lady"], options: () => COOKING },
-      { key: "homemaker_importance", label: "Homemaking", types: ["lady"], options: () => HOMEMAKER },
-      { key: "provider_importance", label: "Provider importance", types: ["lady"], options: () => PROVIDER },
-      { key: "homeschooling_preference", label: "Homeschooling", types: ["lady"], options: () => HOMESCHOOL },
-      { key: "pregnancy", label: "Pregnancy history", types: ["lady"], options: () => PREGNANCY },
-      { key: "daycare_preference", label: "Daycare", types: ["lady"], options: () => DAYCARE },
-    ],
-  },
-  {
-    title: "Suitor & Daughter Preferences",
-    fields: [
-      { key: "denomination_preference", label: "Denomination requirement", types: ["patriarch"], options: () => DENOM_PREF },
-      { key: "preferred_age_range", label: "Preferred suitor age", types: ["patriarch"], options: () => PREFERRED_AGE },
-      { key: "career_preference", label: "Career expectation", types: ["patriarch"], options: () => CAREER_PREF },
-      { key: "education_preference", label: "Education expectation", types: ["patriarch"], options: () => EDUCATION_PREF },
-      { key: "desired_qualities", label: "Desired qualities", types: ["patriarch"], options: () => DESIRED_QUALITIES },
-      { key: "dowry", label: "Dowry", types: ["patriarch"], options: () => DOWRY },
-      { key: "courtship_involvement", label: "Courtship involvement", types: ["patriarch"], options: () => COURTSHIP },
-    ],
-  },
-];
-
-const ARRAY_FIELDS = new Set(
-  SECTIONS.flatMap((s) => s.fields).filter((f) => f.isArray).map((f) => f.key)
-);
-
-const bodyTypeOptionsFor = (t: TargetType): string[] =>
-  t === "knight" ? KNIGHT_BODY_TYPES : t === "lady" ? LADY_BODY_TYPES : [];
-
-// ---------------------------------------------------------------------------
-// State + matching
-// ---------------------------------------------------------------------------
-
-export type ProfileFilterState = {
-  ageMin: string;
-  ageMax: string;
-  location: string;
-  heightMin: string;
-  heightMax: string;
-  // keyed by profile property name -> set of acceptable values
-  selections: Record<string, string[]>;
-};
-
-export const EMPTY_FILTERS: ProfileFilterState = {
-  ageMin: "",
-  ageMax: "",
-  location: "",
-  heightMin: "",
-  heightMax: "",
-  selections: {},
-};
-
-export const hasActiveFilters = (f: ProfileFilterState): boolean =>
-  f.ageMin !== "" ||
-  f.ageMax !== "" ||
-  f.location.trim() !== "" ||
-  f.heightMin !== "" ||
-  f.heightMax !== "" ||
-  Object.values(f.selections).some((v) => v && v.length > 0);
-
-// Returns true when `profile` satisfies every active filter. A profile missing
-// a field being filtered on is excluded, so filters narrow results.
-export const matchesFilters = (
-  profile: any,
-  f: ProfileFilterState
-): boolean => {
-  // Age (stored as a numeric string)
-  const age = parseInt(profile?.age, 10);
-  if (f.ageMin !== "" && (Number.isNaN(age) || age < parseInt(f.ageMin, 10)))
-    return false;
-  if (f.ageMax !== "" && (Number.isNaN(age) || age > parseInt(f.ageMax, 10)))
-    return false;
-
-  // Location (case-insensitive substring match)
-  if (f.location.trim() !== "") {
-    const loc = (profile?.location ?? "").toLowerCase();
-    if (!loc.includes(f.location.trim().toLowerCase())) return false;
-  }
-
-  // Height (range by position in the ordered list)
-  if (f.heightMin !== "" || f.heightMax !== "") {
-    const idx = HEIGHT_OPTIONS.indexOf(profile?.height);
-    if (idx === -1) return false;
-    if (f.heightMin !== "" && idx < HEIGHT_OPTIONS.indexOf(f.heightMin))
-      return false;
-    if (f.heightMax !== "" && idx > HEIGHT_OPTIONS.indexOf(f.heightMax))
-      return false;
-  }
-
-  // All checkbox-group selections (race, body_type, and every config field)
-  for (const [key, selected] of Object.entries(f.selections)) {
-    if (!selected || selected.length === 0) continue;
-    const value = profile?.[key];
-    if (ARRAY_FIELDS.has(key)) {
-      // Profile stores an array; pass if it shares at least one selected value
-      if (!Array.isArray(value) || !value.some((v) => selected.includes(v)))
-        return false;
-    } else {
-      if (!selected.includes(value)) return false;
-    }
-  }
-
-  return true;
-};
-
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
-
-const ANY = "__any__";
-
-type ProfileFiltersProps = {
+type EditorProps = {
+  item: FilterItem;
   targetType: TargetType;
-  filters: ProfileFilterState;
-  onChange: (filters: ProfileFilterState) => void;
+  onChange: (changes: Partial<FilterItem>) => void;
 };
 
-function CheckboxGroup({
-  options,
-  selected,
-  onToggle,
-}: {
-  options: Opt[];
-  selected: string[];
-  onToggle: (value: string) => void;
-}) {
-  return (
-    <div className="flex flex-wrap gap-x-4 gap-y-2">
-      {options.map((o) => (
-        <label
-          key={o.value}
-          className="flex items-center gap-2 text-sm cursor-pointer"
-        >
-          <Checkbox
-            checked={selected.includes(o.value)}
-            onCheckedChange={() => onToggle(o.value)}
+// The controls for one criterion: a range, a text box, or tappable options.
+function ItemEditor({ item, targetType, onChange }: EditorProps) {
+  const [showAll, setShowAll] = useState(false);
+  const criterion = getCriterion(item.key);
+  if (!criterion) return null;
+
+  if (criterion.kind === "age") {
+    return (
+      <div className="flex items-center gap-2">
+        {(["min", "max"] as const).map((end) => (
+          <input
+            key={end}
+            type="number"
+            inputMode="numeric"
+            min={18}
+            max={100}
+            value={item[end]}
+            onChange={(e) => onChange({ [end]: e.target.value })}
+            aria-label={end === "min" ? "Youngest age" : "Oldest age"}
+            placeholder={end === "min" ? "From" : "To"}
+            className={field}
           />
-          {o.label}
-        </label>
-      ))}
+        ))}
+      </div>
+    );
+  }
+
+  if (criterion.kind === "height") {
+    return (
+      <div className="flex items-center gap-2">
+        {(["min", "max"] as const).map((end) => (
+          <select
+            key={end}
+            value={item[end]}
+            onChange={(e) => onChange({ [end]: e.target.value })}
+            aria-label={end === "min" ? "Shortest height" : "Tallest height"}
+            className={field}
+          >
+            <option value="">{end === "min" ? "From" : "To"}</option>
+            {HEIGHT_OPTIONS.map((h) => (
+              <option key={h} value={h}>
+                {h}
+              </option>
+            ))}
+          </select>
+        ))}
+      </div>
+    );
+  }
+
+  if (criterion.kind === "text") {
+    return (
+      <input
+        type="text"
+        value={item.text}
+        onChange={(e) => onChange({ text: e.target.value })}
+        aria-label={criterion.label}
+        placeholder={criterion.placeholder}
+        className={field}
+      />
+    );
+  }
+
+  const options = criterion.options?.(targetType) ?? [];
+  const short = !showAll && options.length > SHORT_LIST;
+  const visible = short
+    ? options.filter((o, i) => i < SHORT_LIST - 2 || item.values.includes(o.value))
+    : options;
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {visible.map((o) => {
+        const on = item.values.includes(o.value);
+        return (
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={on}
+            onClick={() =>
+              onChange({
+                values: on
+                  ? item.values.filter((v) => v !== o.value)
+                  : [...item.values, o.value],
+              })
+            }
+            className={cn(
+              chip,
+              on
+                ? "border-rose-600 bg-rose-50 font-semibold text-rose-800"
+                : "border-zinc-300 bg-background text-foreground hover:bg-muted"
+            )}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+      {short && (
+        <button
+          type="button"
+          onClick={() => setShowAll(true)}
+          className="min-h-[44px] px-2 text-sm font-semibold text-rose-700"
+        >
+          Show all {options.length}
+        </button>
+      )}
     </div>
   );
 }
 
-// Small count pill shown on a category in the left nav.
-function CountBadge({ n }: { n: number }) {
-  if (n <= 0) return null;
-  return (
-    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs text-primary-foreground">
-      {n}
-    </span>
-  );
-}
-
-const BASICS_ID = "__basics__";
+type ProfileFiltersProps = {
+  targetType: TargetType;
+  items: FilterItem[];
+  onChange: (items: FilterItem[]) => void;
+  // Phone only: the panel covers the screen, so it needs a way out.
+  onClose: () => void;
+  closeLabel: string;
+};
 
 export function ProfileFilters({
   targetType,
-  filters,
+  items,
   onChange,
+  onClose,
+  closeLabel,
 }: ProfileFiltersProps) {
-  const showPhysical = targetType !== "patriarch";
-  const bodyTypes = bodyTypeOptionsFor(targetType);
-  const [activeCat, setActiveCat] = useState<string>(BASICS_ID);
+  const [picking, setPicking] = useState(false);
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
 
-  const setSelection = (key: string, value: string) => {
-    const current = filters.selections[key] ?? [];
-    const next = current.includes(value)
-      ? current.filter((v) => v !== value)
-      : [...current, value];
-    const selections = { ...filters.selections };
-    if (next.length === 0) delete selections[key];
-    else selections[key] = next;
-    onChange({ ...filters, selections });
+  const patch = (key: string, changes: Partial<FilterItem>) =>
+    onChange(items.map((i) => (i.key === key ? { ...i, ...changes } : i)));
+
+  const add = (key: string) => {
+    onChange([...items, newFilterItem(key)]);
+    setOpenKey(key);
+    setPicking(false);
+    setQuery("");
   };
 
-  // Sections that actually have fields for this profile type.
-  const sectionsForType = SECTIONS.map((s) => ({
-    title: s.title,
-    fields: s.fields.filter((f) => f.types.includes(targetType)),
-  })).filter((s) => s.fields.length > 0);
+  if (picking) {
+    const q = query.trim().toLowerCase();
+    const sections = sectionsFor(targetType)
+      .map((s) => ({
+        title: s.title,
+        fields: s.fields.filter((f) => {
+          if (items.some((i) => i.key === f.key)) return false;
+          if (!q) return true;
+          const words = [f.label, ...(f.options?.(targetType) ?? []).map((o) => o.label)];
+          return words.join(" ").toLowerCase().includes(q);
+        }),
+      }))
+      .filter((s) => s.fields.length > 0);
 
-  // Number of active selections within each category (drives the nav badges).
-  const basicsCount =
-    (filters.ageMin !== "" || filters.ageMax !== "" ? 1 : 0) +
-    (filters.location.trim() !== "" ? 1 : 0) +
-    (filters.heightMin !== "" || filters.heightMax !== "" ? 1 : 0) +
-    (filters.selections.race?.length ?? 0) +
-    (filters.selections.body_type?.length ?? 0);
-  const sectionCount = (fields: FieldDef[]) =>
-    fields.reduce((n, f) => n + (filters.selections[f.key]?.length ?? 0), 0);
-
-  const categories = [
-    { id: BASICS_ID, title: "Basics", count: basicsCount },
-    ...sectionsForType.map((s) => ({
-      id: s.title,
-      title: s.title,
-      count: sectionCount(s.fields),
-    })),
-  ];
-
-  // Guard against a stale active category after the profile type changes.
-  const activeId = categories.some((c) => c.id === activeCat)
-    ? activeCat
-    : BASICS_ID;
-  const activeSection = sectionsForType.find((s) => s.title === activeId);
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <div className="flex items-center justify-between py-3 pl-4 pr-2">
+          <h2 className="text-2xl font-bold">Add something</h2>
+          <button
+            type="button"
+            aria-label="Back to your list"
+            onClick={() => {
+              setPicking(false);
+              setQuery("");
+            }}
+            className={iconButton}
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <label className="mx-4 mb-3 flex h-11 items-center gap-2 rounded-xl bg-muted px-3 focus-within:ring-2 focus-within:ring-rose-500">
+          <Search className="h-4 w-4 text-muted-foreground" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Find a filter"
+            placeholder="Find a filter, like homeschool"
+            className="min-w-0 flex-1 bg-transparent text-base outline-none"
+          />
+        </label>
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto border-t p-4">
+          {sections.map((s) => (
+            <div key={s.title}>
+              <h3 className="mb-2 text-sm text-muted-foreground">{s.title}</h3>
+              <div className="flex flex-wrap gap-2">
+                {s.fields.map((f) => (
+                  <button
+                    key={f.key}
+                    type="button"
+                    onClick={() => add(f.key)}
+                    className={cn(chip, "border-zinc-300 bg-background hover:bg-muted")}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          {sections.length === 0 && (
+            <p className="py-6 text-center text-muted-foreground">
+              No filter by that name. Try a shorter word.
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <Collapsible className="w-full max-w-4xl mx-auto mb-8 border rounded-lg bg-card overflow-hidden">
-      <div className="flex items-center justify-between p-4">
-        <CollapsibleTrigger asChild>
-          <button className="flex items-center gap-2 text-sm font-medium group">
-            <SlidersHorizontal className="h-4 w-4" />
-            Filters
-            {hasActiveFilters(filters) && (
-              <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs text-primary-foreground">
-                on
-              </span>
-            )}
-            <ChevronDown className="h-4 w-4 transition-transform group-data-[state=open]:rotate-180" />
-          </button>
-        </CollapsibleTrigger>
-        {hasActiveFilters(filters) && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-8 gap-1 text-muted-foreground"
-            onClick={() => onChange(EMPTY_FILTERS)}
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex items-start justify-between pb-4 pl-4 pr-2 pt-5">
+        <div>
+          <h2 className="text-2xl font-bold lg:text-xl">What matters to you?</h2>
+          <p className="text-muted-foreground">Add only what you care about.</p>
+        </div>
+        {items.length > 0 && (
+          <button
+            type="button"
+            onClick={() => onChange([])}
+            className="min-h-[44px] shrink-0 px-2 text-sm font-semibold text-muted-foreground hover:text-foreground"
           >
-            <X className="h-3.5 w-3.5" />
             Clear all
-          </Button>
+          </button>
         )}
       </div>
 
-      <CollapsibleContent className="border-t">
-        <div className="flex flex-col sm:flex-row sm:h-[60vh]">
-          {/* Category nav: vertical on desktop, horizontal scroll on mobile */}
-          <div className="flex shrink-0 gap-1 overflow-x-auto border-b p-2 sm:w-56 sm:flex-col sm:overflow-x-visible sm:overflow-y-auto sm:border-b-0 sm:border-r">
-            {categories.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setActiveCat(c.id)}
-                className={cn(
-                  "flex items-center justify-between gap-2 whitespace-nowrap rounded-md px-3 py-2 text-left text-sm transition-colors",
-                  activeId === c.id
-                    ? "bg-primary/10 font-semibold text-primary"
-                    : "text-muted-foreground hover:bg-muted"
-                )}
-              >
-                <span>{c.title}</span>
-                <CountBadge n={c.count} />
-              </button>
-            ))}
-          </div>
-
-          {/* Options for the selected category */}
-          <div className="flex-1 overflow-y-auto p-4">
-            {activeId === BASICS_ID ? (
-              <div className="grid gap-5 sm:grid-cols-2">
-                {/* Age */}
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium">Age</Label>
-                  <div className="flex items-center gap-2">
-                    <Input
-                      type="number"
-                      min={18}
-                      max={100}
-                      placeholder="Min"
-                      value={filters.ageMin}
-                      onChange={(e) =>
-                        onChange({ ...filters, ageMin: e.target.value })
-                      }
-                    />
-                    <span className="text-muted-foreground">to</span>
-                    <Input
-                      type="number"
-                      min={18}
-                      max={100}
-                      placeholder="Max"
-                      value={filters.ageMax}
-                      onChange={(e) =>
-                        onChange({ ...filters, ageMax: e.target.value })
-                      }
-                    />
-                  </div>
-                </div>
-
-                {/* Location */}
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium">Location</Label>
-                  <Input
-                    type="text"
-                    placeholder="e.g. Dallas, TX"
-                    value={filters.location}
-                    onChange={(e) =>
-                      onChange({ ...filters, location: e.target.value })
-                    }
-                  />
-                </div>
-
-                {/* Height */}
-                {showPhysical && (
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium">Height</Label>
-                    <div className="flex items-center gap-2">
-                      <Select
-                        value={filters.heightMin || ANY}
-                        onValueChange={(v) =>
-                          onChange({ ...filters, heightMin: v === ANY ? "" : v })
-                        }
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Min" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value={ANY}>Any</SelectItem>
-                          {HEIGHT_OPTIONS.map((h) => (
-                            <SelectItem key={h} value={h}>
-                              {h}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <span className="text-muted-foreground">to</span>
-                      <Select
-                        value={filters.heightMax || ANY}
-                        onValueChange={(v) =>
-                          onChange({ ...filters, heightMax: v === ANY ? "" : v })
-                        }
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Max" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value={ANY}>Any</SelectItem>
-                          {HEIGHT_OPTIONS.map((h) => (
-                            <SelectItem key={h} value={h}>
-                              {h}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                )}
-
-                {/* Race */}
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium">Race</Label>
-                  <CheckboxGroup
-                    options={asOpts(RACE_OPTIONS)}
-                    selected={filters.selections.race ?? []}
-                    onToggle={(v) => setSelection("race", v)}
-                  />
-                </div>
-
-                {/* Body type */}
-                {showPhysical && bodyTypes.length > 0 && (
-                  <div className="space-y-2 sm:col-span-2">
-                    <Label className="text-sm font-medium">Body type</Label>
-                    <CheckboxGroup
-                      options={asOpts(bodyTypes)}
-                      selected={filters.selections.body_type ?? []}
-                      onToggle={(v) => setSelection("body_type", v)}
-                    />
-                  </div>
-                )}
-              </div>
-            ) : activeSection ? (
-              <div className="grid gap-5 sm:grid-cols-2">
-                {activeSection.fields.map((field) => (
-                  <div
-                    key={field.key}
-                    className={
-                      field.isArray ? "space-y-2 sm:col-span-2" : "space-y-2"
-                    }
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-4">
+        {items.map((item) => {
+          const label = getCriterion(item.key)?.label ?? item.key;
+          const open = openKey === item.key;
+          return (
+            <div key={item.key} className="rounded-2xl border p-1.5 pb-3.5 pl-3.5">
+              <div className="flex items-start">
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  onClick={() => setOpenKey(open ? null : item.key)}
+                  className="min-h-[44px] min-w-0 flex-1 rounded-lg py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                >
+                  <span className="block text-sm text-muted-foreground">{label}</span>
+                  <span
+                    className={cn(
+                      "block break-words text-base font-semibold",
+                      !isItemSet(item) && "text-rose-700"
+                    )}
                   >
-                    <Label className="text-sm font-medium">{field.label}</Label>
-                    <CheckboxGroup
-                      options={field.options(targetType)}
-                      selected={filters.selections[field.key] ?? []}
-                      onToggle={(v) => setSelection(field.key, v)}
-                    />
-                  </div>
+                    {!isItemSet(item) && !open
+                      ? "Tap to choose"
+                      : describeItem(item, targetType)}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Remove ${label}`}
+                  onClick={() => onChange(items.filter((i) => i.key !== item.key))}
+                  className={iconButton}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {open && (
+                <div className="pb-3.5 pr-2 pt-1">
+                  <ItemEditor
+                    item={item}
+                    targetType={targetType}
+                    onChange={(changes) => patch(item.key, changes)}
+                  />
+                </div>
+              )}
+
+              <div className="mr-2 flex rounded-lg bg-muted p-1">
+                {[true, false].map((must) => (
+                  <button
+                    key={String(must)}
+                    type="button"
+                    aria-pressed={item.must === must}
+                    onClick={() => patch(item.key, { must })}
+                    className={cn(
+                      "min-h-[40px] flex-1 rounded-md text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500",
+                      item.must === must
+                        ? "bg-background text-rose-700 shadow-sm"
+                        : "text-zinc-600"
+                    )}
+                  >
+                    {must ? "Must have" : "Nice to have"}
+                  </button>
                 ))}
               </div>
-            ) : null}
-          </div>
-        </div>
-      </CollapsibleContent>
-    </Collapsible>
+            </div>
+          );
+        })}
+
+        <button
+          type="button"
+          onClick={() => setPicking(true)}
+          className="flex min-h-[52px] w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-zinc-400 font-semibold text-rose-700 hover:bg-rose-50"
+        >
+          <Plus className="h-4 w-4" />
+          Add something
+        </button>
+      </div>
+
+      <div className="border-t p-4 lg:hidden">
+        <button
+          type="button"
+          onClick={onClose}
+          className="min-h-[50px] w-full rounded-xl bg-primary font-semibold text-primary-foreground"
+        >
+          {closeLabel}
+        </button>
+      </div>
+    </div>
   );
 }

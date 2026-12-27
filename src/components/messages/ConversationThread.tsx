@@ -1,0 +1,253 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowUp, ChevronLeft } from "lucide-react";
+import { ProfilePhoto, fullName } from "@/components/ProfilePhoto";
+import { useToast } from "@/components/ui/use-toast";
+import { markConversationRead } from "@/hooks/useUnreadCounts";
+import { dayLabel, timeLabel } from "@/lib/messageDates";
+import { supabase } from "@/lib/supabase";
+import { cn } from "@/lib/utils";
+
+type Message = {
+  id: string;
+  sender_id: string;
+  recipient_id: string;
+  content: string;
+  created_at: string;
+};
+
+export function ConversationThread({
+  currentUserId,
+  recipientId,
+  recipient,
+  onSent,
+}: {
+  currentUserId: string;
+  recipientId: string;
+  recipient: any; // null while loading
+  onSent: () => void;
+}) {
+  const { toast } = useToast();
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
+  const logRef = useRef<HTMLDivElement>(null);
+
+  const markRead = useCallback(() => {
+    if (document.visibilityState === "visible") markConversationRead(recipientId);
+  }, [recipientId]);
+
+  const load = useCallback(async () => {
+    try {
+      const { data, error } = await supabase
+        .from("messages")
+        .select("id, sender_id, recipient_id, content, created_at")
+        .or(
+          `and(sender_id.eq.${currentUserId},recipient_id.eq.${recipientId}),` +
+            `and(sender_id.eq.${recipientId},recipient_id.eq.${currentUserId})`
+        )
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      setMessages(data ?? []);
+      setStatus("ready");
+    } catch (error) {
+      console.error("Error fetching messages:", error);
+      setStatus((s) => (s === "ready" ? s : "error"));
+    }
+  }, [currentUserId, recipientId]);
+
+  // The parent remounts this per person, so state never leaks between threads.
+  useEffect(() => {
+    load().then(markRead);
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") load().then(markRead);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    const channel = supabase
+      .channel(`thread-${currentUserId}-${recipientId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+          filter: `recipient_id=eq.${currentUserId}`,
+        },
+        (payload: any) => {
+          const incoming = payload.new as Message;
+          // Everyone's messages to me arrive here; keep only this person's.
+          if (incoming.sender_id !== recipientId) return;
+          setMessages((prev) =>
+            prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]
+          );
+          markRead();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      supabase.removeChannel(channel);
+    };
+  }, [currentUserId, recipientId, load, markRead]);
+
+  // Stay at the newest message. Scrolls the log only, never the whole page.
+  useEffect(() => {
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
+  }, [messages.length]);
+
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const content = draft.trim();
+    if (!content || sending) return;
+    setSending(true);
+    try {
+      const { error } = await supabase
+        .from("messages")
+        .insert([{ sender_id: currentUserId, recipient_id: recipientId, content }]);
+      if (error) throw error;
+      setDraft("");
+      await load();
+      onSent();
+    } catch (error) {
+      console.error("Error sending message:", error);
+      toast({
+        variant: "destructive",
+        title: "Your message wasn't sent",
+        description: "It's still in the box. Please try again.",
+      });
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const subtitle = [recipient?.age, recipient?.location].filter(Boolean).join(" • ");
+  const firstName = recipient?.first_name;
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex items-center gap-2.5 border-b py-3 pl-1 pr-4 lg:gap-3 lg:pl-6">
+        <Link
+          href="/messages"
+          aria-label="Back to messages"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-rose-700 lg:hidden"
+        >
+          <ChevronLeft className="h-6 w-6" />
+        </Link>
+        {recipient && (
+          <>
+            <ProfilePhoto person={recipient} className="h-[52px] w-[52px] rounded-full text-lg" />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <h2 className="truncate text-[17px] font-bold">{fullName(recipient)}</h2>
+                {recipient.type === "patriarch" && (
+                  <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-zinc-700">
+                    Patriarch
+                  </span>
+                )}
+              </div>
+              <p className="truncate text-sm text-zinc-600">{subtitle}</p>
+            </div>
+            <Link
+              href={`/profiles?view=${recipientId}`}
+              className="flex h-11 shrink-0 items-center rounded-full border border-zinc-300 px-4 text-sm font-semibold hover:bg-muted xl:hidden"
+            >
+              Profile
+            </Link>
+          </>
+        )}
+      </div>
+
+      <div ref={logRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-3 lg:px-6">
+        {messages.map((m, i) => {
+          const prev = messages[i - 1];
+          const next = messages[i + 1];
+          const day = dayLabel(m.created_at);
+          const newDay = !prev || dayLabel(prev.created_at) !== day;
+          const mine = m.sender_id === currentUserId;
+          // Photo and time appear once, under the last of a run of messages.
+          const endsRun =
+            !next ||
+            next.sender_id !== m.sender_id ||
+            dayLabel(next.created_at) !== day;
+          return (
+            <div key={m.id}>
+              {newDay && (
+                <p className="pb-3.5 pt-2.5 text-center text-[13px] font-semibold text-muted-foreground">
+                  {day}
+                </p>
+              )}
+              <div
+                className={cn(
+                  "flex items-end gap-2",
+                  mine && "justify-end",
+                  endsRun ? "pb-3.5" : "pb-1"
+                )}
+              >
+                {!mine &&
+                  (endsRun ? (
+                    <ProfilePhoto person={recipient} className="h-8 w-8 rounded-full text-xs" />
+                  ) : (
+                    <span className="w-8 shrink-0" />
+                  ))}
+                <div className="max-w-[76%]">
+                  <p
+                    className={cn(
+                      "whitespace-pre-wrap break-words rounded-[18px] px-3.5 py-2.5 text-base",
+                      mine ? "bg-primary text-white" : "bg-muted text-foreground",
+                      endsRun && (mine ? "rounded-br-[5px]" : "rounded-bl-[5px]")
+                    )}
+                  >
+                    {m.content}
+                  </p>
+                  {endsRun && (
+                    <p
+                      className={cn(
+                        "px-1 pt-1 text-xs text-muted-foreground",
+                        mine && "text-right"
+                      )}
+                    >
+                      {timeLabel(m.created_at)}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        {messages.length === 0 && (
+          <p className="py-16 text-center text-muted-foreground">
+            {status === "loading"
+              ? "Loading messages..."
+              : status === "error"
+              ? "This conversation couldn't load. Refresh the page to try again."
+              : `Say hello${firstName ? ` to ${firstName}` : ""}.`}
+          </p>
+        )}
+      </div>
+
+      <form onSubmit={send} className="flex gap-2 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:px-6">
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          aria-label="Your message"
+          placeholder={firstName ? `Write to ${firstName}` : "Write a message"}
+          autoComplete="off"
+          className="h-12 min-w-0 flex-1 rounded-full border border-input bg-background px-5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+        />
+        <button
+          type="submit"
+          aria-label="Send"
+          disabled={!draft.trim() || sending}
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-white disabled:bg-zinc-400"
+        >
+          <ArrowUp className="h-5 w-5" />
+        </button>
+      </form>
+    </div>
+  );
+}
