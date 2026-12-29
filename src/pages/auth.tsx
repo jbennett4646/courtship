@@ -8,6 +8,9 @@ import { authMessage, resendConfirmation, signIn, signUp } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/router'
 import { useToast } from '@/components/ui/use-toast'
+import { ToastAction } from '@/components/ui/toast'
+import { titled } from '@/lib/courtship'
+import { whatsWaiting } from '@/lib/welcome'
 
 export default function AuthPage() {
   const router = useRouter()
@@ -42,22 +45,40 @@ export default function AuthPage() {
         if (error.code === 'email_not_confirmed') setUnconfirmedEmail(email)
         toast({
           variant: "destructive",
-          title: "Error",
+          title: isLogin ? "You're not signed in" : "Your account wasn't created",
           description: authMessage(error),
         })
       } else {
         if (data.session && data.user) {
-          toast({
-            title: isLogin ? "Welcome back!" : "Account created!",
-            description: "You are signed in.",
-          })
           // People who haven't finished a profile yet carry on with that.
           const { data: profile, error: profileError } = await supabase
             .from('profiles')
-            .select('id')
+            .select('type, first_name, last_name')
             .eq('id', data.user.id)
             .maybeSingle()
           router.push(profile || profileError ? '/' : '/join')
+          if (!profile) {
+            toast({
+              seal: 'heart',
+              title: isLogin ? 'Welcome back' : 'Welcome to Courtingly',
+              description: profileError ? 'You are signed in.' : 'Next, tell us a little about yourself.',
+            })
+            return
+          }
+          const { description, href, link } = await whatsWaiting(data.user.id)
+          toast({
+            seal: 'heart',
+            title: `Welcome back, ${titled(profile as any)}`,
+            description,
+            ...(href && {
+              duration: 10000,
+              action: (
+                <ToastAction altText={`${link}: open ${href}`} asChild>
+                  <Link href={href}>{link}</Link>
+                </ToastAction>
+              ),
+            }),
+          })
         } else {
           // Same words whether or not the email is already registered, so
           // nobody can use this form to find out who is a member.
@@ -70,8 +91,8 @@ export default function AuthPage() {
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Error",
-        description: "An unexpected error occurred.",
+        title: "Something went wrong",
+        description: "Check your connection and try again.",
       })
     } finally {
       setIsLoading(false)
@@ -82,7 +103,7 @@ export default function AuthPage() {
     const { error } = await resendConfirmation(email)
     setUnconfirmedEmail(null)
     if (error) {
-      toast({ variant: "destructive", title: "Error", description: authMessage(error) })
+      toast({ variant: "destructive", title: "The link wasn't sent", description: authMessage(error) })
     } else {
       setNotice(`We sent another confirmation link to ${email}. Look in your spam folder too.`)
     }

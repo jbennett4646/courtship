@@ -94,30 +94,15 @@ const Header = () => {
               badge={unread + news}
             />
           )}
-          <NavButton 
-            href="/profiles"
-            icon={GiHeartKey}
-            label="Browse"
-          />
-
-
           {isLoggedIn ? (
             <>
+              <NavButton href="/profiles" icon={GiHeartKey} label="Browse" />
               <NavButton 
                 href="/settings"
                 icon={GoGear}
                 label="Settings"
               />
-              <div className="sm:hidden">
-                <NavButton icon={GoSignOut} label="Sign Out" onClick={handleSignOut} />
-              </div>
-              <Button
-                onClick={handleSignOut}
-                variant="outline"
-                className="hidden sm:inline-flex"
-              >
-                Sign Out
-              </Button>
+              <NavButton icon={GoSignOut} label="Sign Out" onClick={handleSignOut} />
             </>
           ) : (
             <>
