@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { LetterField, SealedLetter, flapLink, letterButton, letterLink } from '@/components/SealedLetter'
 import Link from 'next/link'
 import { authMessage, resendConfirmation, signIn, signUp } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
@@ -11,14 +8,16 @@ import { useToast } from '@/components/ui/use-toast'
 import { ToastAction } from '@/components/ui/toast'
 import { titled } from '@/lib/courtship'
 import { whatsWaiting } from '@/lib/welcome'
+import { cn } from '@/lib/utils'
 
 export default function AuthPage() {
   const router = useRouter()
   const { toast } = useToast()
-  const [tab, setTab] = useState('login')
+  const [tab, setTab] = useState<'login' | 'register'>('login')
+  const [email, setEmail] = useState('')
   const [isLoading, setIsLoading] = useState(false)
-  // Stays on screen, unlike a toast: what to do after registering.
-  const [notice, setNotice] = useState<string | null>(null)
+  // The address a confirmation link went to. Replaces the form.
+  const [sentTo, setSentTo] = useState<string | null>(null)
   const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null)
 
   // "Begin Thy Journey" opens this page ready to register.
@@ -29,7 +28,7 @@ export default function AuthPage() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>, isLogin: boolean) => {
     e.preventDefault()
     setIsLoading(true)
-    setNotice(null)
+    setSentTo(null)
     setUnconfirmedEmail(null)
 
     const formData = new FormData(e.currentTarget)
@@ -82,10 +81,7 @@ export default function AuthPage() {
         } else {
           // Same words whether or not the email is already registered, so
           // nobody can use this form to find out who is a member.
-          setNotice(
-            `Check ${email} for a link to confirm your account, and look in your spam folder too. ` +
-              "Nothing after a few minutes? You may already have an account: try signing in, or reset your password."
-          )
+          setSentTo(email)
         }
       }
     } catch (error) {
@@ -105,100 +101,70 @@ export default function AuthPage() {
     if (error) {
       toast({ variant: "destructive", title: "The link wasn't sent", description: authMessage(error) })
     } else {
-      setNotice(`We sent another confirmation link to ${email}. Look in your spam folder too.`)
+      setSentTo(email)
     }
   }
 
+  const switchTo = (next: 'login' | 'register') => {
+    setTab(next)
+    setSentTo(null)
+    setUnconfirmedEmail(null)
+  }
+
+  if (sentTo) {
+    return (
+      <SealedLetter
+        title="Check your email"
+        lead={<p role="status">We sent a link to <strong className="break-words">{sentTo}</strong>. Open it to confirm your account.</p>}
+        flap={<button type="button" onClick={() => switchTo('login')} className={flapLink}>Back to sign in</button>}
+      >
+        <p className="text-lg leading-snug">
+          Look in your spam folder too. Nothing after a few minutes? You may already have an account: try signing in, or{' '}
+          <Link href="/auth/forgot" className="font-bold text-rose-800 underline underline-offset-4">reset your password</Link>.
+        </p>
+      </SealedLetter>
+    )
+  }
+
+  const joining = tab === 'register'
   return (
-    <div className="container flex items-center justify-center min-h-screen py-10">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Welcome to Courtingly</CardTitle>
-          <CardDescription>Sign in or create an account to continue</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {notice && (
-            <p role="status" className="mb-4 rounded-lg bg-rose-50 p-4 text-sm text-rose-900">{notice}</p>
-          )}
-          {unconfirmedEmail && (
-            <Button variant="outline" className="mb-4 w-full" onClick={() => handleResend(unconfirmedEmail)}>
-              Send the confirmation email again
-            </Button>
-          )}
-          <Tabs value={tab} onValueChange={setTab}>
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="login">Login</TabsTrigger>
-              <TabsTrigger value="register">Register</TabsTrigger>
-            </TabsList>
-            <TabsContent value="login">
-              <form onSubmit={(e) => handleSubmit(e, true)}>
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      placeholder="Email"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Input
-                      id="password"
-                      name="password"
-                      type="password"
-                      placeholder="Password"
-                      required
-                    />
-                  </div>
-                  <Button 
-                    type="submit" 
-                    className="w-full"
-                    disabled={isLoading}
-                  >
-                    {isLoading ? "Loading..." : "Sign In"}
-                  </Button>
-                  <Link href="/auth/forgot" className="block text-center text-sm underline">
-                    Forgot password?
-                  </Link>
-                </div>
-              </form>
-            </TabsContent>
-            <TabsContent value="register">
-              <form onSubmit={(e) => handleSubmit(e, false)}>
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Input
-                      id="register-email"
-                      name="email"
-                      type="email"
-                      placeholder="Email"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Input
-                      id="register-password"
-                      name="password"
-                      type="password"
-                      minLength={6}
-                      placeholder="Password"
-                      required
-                    />
-                  </div>
-                  <Button 
-                    type="submit" 
-                    className="w-full"
-                    disabled={isLoading}
-                  >
-                    {isLoading ? "Loading..." : "Join the Realm"}
-                  </Button>
-                </div>
-              </form>
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
-    </div>
+    <SealedLetter
+      title={joining ? 'You are invited' : 'Welcome back'}
+      lead={joining ? 'to meet a godly husband or wife. Create your account to begin.' : 'It is good to see you again.'}
+      flap={
+        <>
+          {joining ? 'Already a member?' : 'New to Courtingly?'}
+          <button type="button" onClick={() => switchTo(joining ? 'login' : 'register')} className={flapLink}>
+            {joining ? 'Sign in' : 'Create an account'}
+          </button>
+        </>
+      }
+    >
+      {unconfirmedEmail && (
+        <button type="button" className={cn(letterButton, 'mb-4 border-2 border-rose-800 bg-transparent text-rose-800 hover:bg-rose-100')} onClick={() => handleResend(unconfirmedEmail)}>
+          Send the confirmation email again
+        </button>
+      )}
+      <form onSubmit={(e) => handleSubmit(e, !joining)} className="flex flex-col gap-4">
+        <LetterField label="Email" name="email" type="email" autoComplete={joining ? 'email' : 'username'} value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <LetterField
+          key={tab}
+          label={joining ? 'Password, at least 6 characters' : 'Password'}
+          name="password"
+          type="password"
+          autoComplete={joining ? 'new-password' : 'current-password'}
+          minLength={joining ? 6 : undefined}
+          required
+        />
+        <button type="submit" disabled={isLoading} className={letterButton}>
+          {isLoading ? 'One moment...' : joining ? 'Join the realm' : 'Sign in'}
+        </button>
+        {joining ? (
+          <p className="text-[17px] leading-snug">Next, we will email you a link to confirm your address.</p>
+        ) : (
+          <Link href="/auth/forgot" className={cn(letterLink, '-my-1.5 self-start')}>Forgot password?</Link>
+        )}
+      </form>
+    </SealedLetter>
   )
 }

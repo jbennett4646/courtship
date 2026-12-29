@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { LetterField, SealedLetter, flapLink, letterButton } from '@/components/SealedLetter'
 import { useToast } from '@/components/ui/use-toast'
 import { authMessage } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
@@ -38,42 +36,31 @@ export default function ResetPasswordPage() {
     router.push('/')
   }
 
+  if (status === 'loading') return <SealedLetter title="One moment" lead="Checking your link..." />
+
+  if (status === 'expired') {
+    return (
+      <SealedLetter title="This link has expired" lead="It may be old, or already used." flap={<Link href="/auth" className={flapLink}>Back to sign in</Link>}>
+        <Link href="/auth/forgot" className={letterButton}>Send a new link</Link>
+      </SealedLetter>
+    )
+  }
+
   return (
-    <div className="container flex items-center justify-center min-h-screen py-10">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Choose a new password</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {status === 'loading' && <p className="text-center">Checking your link...</p>}
-          {status === 'expired' && (
-            <>
-              <p>This link has expired or was already used.</p>
-              <Button asChild className="w-full">
-                <Link href="/auth/forgot">Send a new link</Link>
-              </Button>
-            </>
-          )}
-          {status === 'ready' && (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <Input
-                type="password"
-                aria-label="New password"
-                autoComplete="new-password"
-                placeholder="New password"
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-              {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? 'Saving...' : 'Save new password'}
-              </Button>
-            </form>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+    <SealedLetter title="Choose a new password">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <LetterField
+          label="New password, at least 6 characters"
+          type="password"
+          autoComplete="new-password"
+          minLength={6}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+        {error && <p role="alert" className="text-lg font-bold leading-snug text-rose-800">{error}</p>}
+        <button type="submit" disabled={isLoading} className={letterButton}>{isLoading ? 'Saving...' : 'Save new password'}</button>
+      </form>
+    </SealedLetter>
   )
 }
