@@ -27,6 +27,7 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
           items={[
             "To create and manage your Courtingly account.",
             "To facilitate matchmaking, messaging, and profile discovery.",
+            "To email you when someone writes to you or shows interest. You can turn these emails off in Settings.",
             "To maintain the security and integrity of Courtingly.",
             "To improve user experience and platform functionality.",
           ]}
