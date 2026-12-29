@@ -33,7 +33,38 @@ export const FAQ: { question: string; answer: Answer[] }[] = [
   {
     question: "How does matchmaking work on Courtingly?",
     answer: [
-      { text: "Users can browse profiles to find potential matches based on faith, values, and compatibility. Courtingly also provides a messaging feature, allowing users to communicate directly once they have found someone of interest. While we facilitate meaningful introductions, the next steps are entirely up to you." },
+      { text: "There is no swiping here. You browse full profiles, filter by what matters to you, and choose for yourself." },
+      { text: "When someone interests you, there are two ways to begin:", steps: ["Show your interest. A knight pledges his interest to a lady, and a lady sends a knight her favor.", "Write to them. You can send a message at any time, with or without a pledge or favor."] },
+      { text: "When a knight's pledge meets a lady's favor, you'll know the interest is shared, and you can go straight to your conversation. From there, the next steps are entirely up to you." },
+    ],
+  },
+  {
+    question: "What are pledges and favors?",
+    answer: [
+      { text: "In the days of tournaments, a lady might give a knight a ribbon to carry, called her favor. On Courtingly, a lady sends her favor and a knight makes his pledge. Both say the same thing: I would like to know you better." },
+      { text: "To send one, open someone's profile and tell them what drew you to them. They can accept or kindly decline. You can find everything you've sent and received under Messages, in Pledges and favors." },
+      { text: "You can have three waiting for an answer at a time, so each one means something. You can take one back at any time before it's answered. Once someone has kindly declined, you can't send them another." },
+      { text: "A pledge or favor shows interest. It is not a promise to marry." },
+    ],
+  },
+  {
+    question: "How do I ask for a father's blessing?",
+    answer: [
+      { text: "When a father has made a profile for his daughter, a knight can open it and ask for his blessing with a short introduction. The father can give his blessing or kindly decline. A request counts as one of your three." },
+    ],
+  },
+  {
+    question: "Can I save a profile for later?",
+    answer: [
+      { text: "Yes. Tap Keep on any profile and you'll find it under Keepsakes when you browse. Keepsakes are private: the other person is never told." },
+    ],
+  },
+  {
+    question: "What does it mean to declare a courtship?",
+    answer: [
+      { text: "When you and someone else are ready to get to know only each other, you can declare a courtship from your conversation. You need to have accepted each other's interest, or both have written, and you both have to agree." },
+      { text: "Your profiles will then say you are in a courtship, but not with whom. Neither of you will receive new pledges, favors or requests for a blessing, and any still waiting will close." },
+      { text: "Either of you can end the courtship at any time in Settings. The other person will see that it has ended, and your messages stay." },
     ],
   },
   {
@@ -70,7 +101,7 @@ export const FAQ: { question: string; answer: Answer[] }[] = [
   {
     question: "Can I delete my account if I no longer need it?",
     answer: [
-      { text: "Yes, you can delete your account at any time in Settings. Your profile, photos and sign-in are removed for good. Messages you have already sent stay with the people you sent them to." },
+      { text: "Yes, you can delete your account at any time in Settings. Your profile, photos, sign-in, pledges, favors, keepsakes and courtships are removed for good. Messages you have already sent stay with the people you sent them to." },
       { text: "If you are engaged or married, we would love to add your names to the Courtingly Marriage Ledger as a record of the faithful who seek to restore Christendom through marriage!" },
     ],
   },

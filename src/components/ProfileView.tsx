@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Check, Minus } from "lucide-react";
+import { CourtingBadge } from "@/components/courtship/parts";
 import { FamilyCrest } from "@/components/FamilyCrest";
 import { ProfilePhoto, fullName } from "@/components/ProfilePhoto";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -7,7 +7,7 @@ import type { FilterItem } from "@/lib/profileFilters";
 import { askedFor, profileSections } from "@/lib/profileView";
 
 // One person's full profile.
-export function ProfileView({ profile, items = [], canMessage }: { profile: any; items?: FilterItem[]; canMessage: boolean }) {
+export function ProfileView({ profile, items = [], courting, actions }: { profile: any; items?: FilterItem[]; courting?: boolean; actions?: React.ReactNode }) {
   const patriarch = profile.type === "patriarch";
   const asked = askedFor(profile, items);
   const name = fullName(profile);
@@ -56,20 +56,14 @@ export function ProfileView({ profile, items = [], canMessage }: { profile: any;
               </p>
             )}
             {profile.location && <p className="mt-1 text-lg text-stone-600">{profile.location}</p>}
+            {courting && <CourtingBadge className="mt-3" />}
           </div>
           {patriarch && profile.profile_image && <div className="w-20 shrink-0 overflow-hidden rounded-full lg:w-24">{photo("aspect-square w-full")}</div>}
         </div>
 
         {profile.bio && <p className="mt-4 max-w-[36em] whitespace-pre-line break-words text-lg leading-relaxed lg:text-xl lg:leading-relaxed">{profile.bio}</p>}
 
-        {canMessage && (
-          <Link
-            href={`/messages/${profile.id}`}
-            className="mt-6 inline-flex min-h-[50px] items-center rounded-xl bg-rose-700 px-6 text-lg font-semibold text-white hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-300"
-          >
-            Write to {patriarch ? `Mr. ${profile.last_name}` : profile.first_name}
-          </Link>
-        )}
+        {actions}
 
         {asked.length > 0 && (
           <section className="mt-8">

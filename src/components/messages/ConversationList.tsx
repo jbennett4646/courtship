@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { ChevronRight, Search } from "lucide-react";
+import { Emblem } from "@/components/courtship/parts";
 import { ProfilePhoto, fullName } from "@/components/ProfilePhoto";
+import { useCourtshipNews } from "@/hooks/useCourtship";
 import { useUnreadCounts } from "@/hooks/useUnreadCounts";
 import { inboxLabel } from "@/lib/messageDates";
 import { supabase } from "@/lib/supabase";
@@ -27,6 +29,7 @@ export function ConversationList({
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [query, setQuery] = useState("");
   const { counts, refresh: refreshUnread } = useUnreadCounts(true);
+  const news = useCourtshipNews(true);
 
   const load = useCallback(async () => {
     try {
@@ -113,6 +116,15 @@ export function ConversationList({
     <div className="flex h-full min-h-0 flex-col">
       <div className="px-4 pb-3 pt-5">
         <h1 className="mb-3 text-2xl font-bold">Messages</h1>
+        <Link
+          href="/courtship"
+          className="mb-3 flex min-h-[56px] items-center gap-3 rounded-xl bg-rose-50 px-3 font-semibold hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+        >
+          <Emblem kind="pledge" className="h-9 w-9" />
+          <span className="flex-1">Pledges and favors</span>
+          {news > 0 && <span className="rounded-full bg-rose-700 px-2.5 py-0.5 text-sm text-white">{news} new</span>}
+          <ChevronRight aria-hidden="true" className="h-5 w-5 text-stone-600" />
+        </Link>
         <label className="flex h-11 items-center gap-2 rounded-xl bg-muted px-3 focus-within:ring-2 focus-within:ring-rose-500">
           <Search className="h-4 w-4 text-muted-foreground" />
           <input

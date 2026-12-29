@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUp, ChevronLeft } from "lucide-react";
+import { CourtshipBar } from "@/components/courtship/CourtshipBar";
 import { ProfilePhoto, fullName } from "@/components/ProfilePhoto";
 import { useToast } from "@/components/ui/use-toast";
+import { useCourtship } from "@/hooks/useCourtship";
 import { markConversationRead } from "@/hooks/useUnreadCounts";
 import { dayLabel, timeLabel } from "@/lib/messageDates";
 import { supabase } from "@/lib/supabase";
@@ -28,6 +30,7 @@ export function ConversationThread({
   onSent: () => void;
 }) {
   const { toast } = useToast();
+  const courtship = useCourtship();
   const [messages, setMessages] = useState<Message[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [draft, setDraft] = useState("");
@@ -161,6 +164,12 @@ export function ConversationThread({
           </>
         )}
       </div>
+
+      <CourtshipBar
+        person={recipient}
+        courtship={courtship}
+        bothWrote={messages.some((m) => m.sender_id === currentUserId) && messages.some((m) => m.sender_id === recipientId)}
+      />
 
       <div ref={logRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-3 lg:px-6">
         {messages.map((m, i) => {

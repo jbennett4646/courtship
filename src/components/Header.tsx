@@ -9,6 +9,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { GoGear, GoSignOut } from "react-icons/go";
 import { GiCrownedHeart, GiNestedHearts, GiHeartKey, GiTiedScroll } from "react-icons/gi";
 import { cn } from '@/lib/utils';
+import { useCourtshipNews } from '@/hooks/useCourtship';
 import { useUnreadCounts } from '@/hooks/useUnreadCounts';
 
 const Header = () => {
@@ -16,6 +17,7 @@ const Header = () => {
   const { toast } = useToast();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const { total: unread } = useUnreadCounts(isLoggedIn);
+  const news = useCourtshipNews(isLoggedIn);
   const isJoinPage = router.pathname.startsWith('/join');
   const isAuthPage = router.pathname === '/auth';
 
@@ -62,7 +64,7 @@ const Header = () => {
           <Icon className="h-5 w-5 text-rose-500" />
           {badge > 0 && (
             <span
-              aria-label={`${badge} unread`}
+              aria-label={`${badge} new`}
               className="absolute -right-2.5 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[11px] font-semibold leading-none text-white"
             >
               {badge > 99 ? '99+' : badge}
@@ -89,7 +91,7 @@ const Header = () => {
               href="/messages"
               icon={GiTiedScroll}
               label="Messages"
-              badge={unread}
+              badge={unread + news}
             />
           )}
           <NavButton 

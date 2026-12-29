@@ -12,7 +12,8 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
     body: (
       <p>
         We collect the information you provide when you create an account, such as your name, email, and profile details.
-        Additionally, we may collect usage data to improve the platform and enhance matchmaking.
+        Additionally, we may collect usage data to improve the platform and enhance matchmaking. We also store what you do on Courtingly, such as your messages, pledges, favors, keepsakes and
+        courtships.
       </p>
     ),
   },
@@ -48,6 +49,10 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
           link can open without signing in, so please choose photos you are comfortable sharing.
         </p>
         <p>
+          Pledges, favors and requests for a blessing are shown only to you and the person you send them to. Your keepsakes are
+          shown only to you. If you declare a courtship, signed-in members can see that you are in one, but not with whom.
+        </p>
+        <p>
           While we take all reasonable steps to safeguard your data, no online platform can guarantee absolute security. We
           encourage users to practice caution and use Courtingly responsibly.
         </p>
@@ -73,7 +78,7 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
           <><strong>Updating Information:</strong> You may edit your profile and account details at any time.</>,
           <>
             <strong>Deleting Your Account:</strong> If you choose to leave Courtingly, you can delete your account in
-            Settings. Your profile, photos, and sign-in will be removed from our systems. Messages you have already sent
+            Settings. Your profile, photos, sign-in, pledges, favors, keepsakes, and courtships will be removed from our systems. Messages you have already sent
             stay with the people you sent them to.
           </>,
         ]}

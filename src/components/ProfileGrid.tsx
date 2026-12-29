@@ -1,3 +1,4 @@
+import { CourtingBadge } from "@/components/courtship/parts";
 import { FamilyCrest } from "@/components/FamilyCrest";
 import { ProfilePhoto, fullName } from "@/components/ProfilePhoto";
 import type { FilterItem, RankedProfile } from "@/lib/profileFilters";
@@ -5,7 +6,7 @@ import { cardFacts } from "@/lib/profileView";
 import { cn } from "@/lib/utils";
 
 // Browse results: large portraits, or the family crest for a patriarch.
-export function ProfileGrid({ people, items, onOpen }: { people: RankedProfile<any>[]; items: FilterItem[]; onOpen: (id: string) => void }) {
+export function ProfileGrid({ people, items, courting, onOpen }: { people: RankedProfile<any>[]; items: FilterItem[]; courting?: Set<string>; onOpen: (id: string) => void }) {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] sm:gap-5">
       {people.map(({ profile }) => {
@@ -35,6 +36,7 @@ export function ProfileGrid({ people, items, onOpen }: { people: RankedProfile<a
                   </span>
                 )}
                 {profile.location && <span className="mt-0.5 block break-words text-[15px] text-stone-600">{profile.location}</span>}
+                {courting?.has(profile.id) && <CourtingBadge className="mt-2" />}
                 <span className="mt-2.5 flex flex-wrap gap-1.5">
                   {cardFacts(profile, items).map(({ text, match }) => (
                     <span key={text} className={cn("max-w-full break-words rounded-lg px-2 py-1 text-sm leading-tight", match ? "bg-rose-100 font-semibold text-rose-800" : "bg-stone-100 font-medium")}>

@@ -3,6 +3,8 @@ import { useRouter } from "next/router";
 import Head from "next/head";
 import Header from "@/components/Header";
 import { ProfileView } from "@/components/ProfileView";
+import { ProfileActions } from "@/components/courtship/ProfileActions";
+import { useCourtship } from "@/hooks/useCourtship";
 import { Fonts } from "@/components/join/shared";
 import { GiLockedHeart } from "react-icons/gi";
 import { getProfiles, type Profile } from "@/lib/supabase";
@@ -19,7 +21,7 @@ import {
 } from "@/lib/profileFilters";
 import { cn } from "@/lib/utils";
 
-type FilterType = "knight" | "lady" | "patriarch" | "my-profile";
+type FilterType = "knight" | "lady" | "patriarch" | "keepsakes" | "my-profile";
 
 const NOUNS: Record<TargetType, [string, string]> = {
   lady: ["lady", "ladies"],
@@ -43,6 +45,8 @@ export default function Profiles() {
   const hasLoaded = useRef(false);
   const openedFromLink = useRef(false);
   const listScroll = useRef(0);
+  const courtship = useCourtship();
+  const kept = courtship.data?.kept ?? [];
 
   useEffect(() => {
     const fetchUserAndProfiles = async () => {
@@ -126,7 +130,7 @@ export default function Profiles() {
 
   // The profile type currently being browsed (drives which filters apply).
   const targetType: TargetType | null =
-    filter === 'my-profile' || !filter
+    filter === 'my-profile' || filter === 'keepsakes' || !filter
       ? null
       : userType === 'knight'
       ? (filter as TargetType)
@@ -139,6 +143,11 @@ export default function Profiles() {
     // Show only current user's profile when "my-profile" is selected
     if (filter === 'my-profile') {
       return profile.id === currentUserId;
+    }
+
+    // People I've kept, as long as I'd see them when browsing.
+    if (filter === 'keepsakes') {
+      return kept.includes(profile.id) && (userType === 'knight') !== (profile.type === 'knight');
     }
 
     // Role-based visibility
@@ -157,7 +166,9 @@ export default function Profiles() {
   const ownProfile = filter === 'my-profile' ? visibleProfiles[0] : undefined;
   const openProfile = ownProfile ?? ranked[selectedIndex]?.profile;
 
-  const countLabel = targetType
+  const countLabel = filter === 'keepsakes'
+    ? `${ranked.length} ${ranked.length === 1 ? 'keepsake' : 'keepsakes'}`
+    : targetType
     ? `${ranked.length} ${NOUNS[targetType][ranked.length === 1 ? 0 : 1]}`
     : '';
 
@@ -209,6 +220,7 @@ export default function Profiles() {
     ...(userType === 'knight'
       ? ([['lady', 'Ladies'], ['patriarch', 'Patriarchs']] as [FilterType, string][])
       : ([['knight', 'Knights']] as [FilterType, string][])),
+    ['keepsakes', 'Keepsakes'],
     ['my-profile', 'My profile'],
   ];
 
@@ -236,7 +248,7 @@ export default function Profiles() {
           <h1 className="sr-only">Browse</h1>
 
           {userType && (
-            <div className="mb-4 flex gap-6 sm:mb-6">
+            <div className="-mx-4 mb-4 flex gap-4 overflow-x-auto px-4 sm:mx-0 sm:mb-6 sm:gap-6 sm:px-0">
               {tabs.map(([value, label]) => (
                 <button
                   key={value}
@@ -244,7 +256,7 @@ export default function Profiles() {
                   aria-pressed={filter === value}
                   onClick={() => changeFilter(value)}
                   className={cn(
-                    "min-h-[46px] border-b-[3px] text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 sm:text-xl",
+                    "min-h-[46px] shrink-0 whitespace-nowrap border-b-[3px] text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-500 sm:text-xl",
                     filter === value ? "border-stone-900 font-bold" : "border-transparent font-semibold text-stone-600 hover:text-stone-900"
                   )}
                 >
@@ -280,7 +292,13 @@ export default function Profiles() {
                   </Button>
                 </div>
               )}
-              <ProfileView key={openProfile.id} profile={openProfile} items={ownProfile ? [] : items} canMessage={openProfile.id !== currentUserId} />
+              <ProfileView
+                key={openProfile.id}
+                profile={openProfile}
+                items={ownProfile ? [] : items}
+                courting={courtship.data?.courting.has(openProfile.id)}
+                actions={openProfile.id !== currentUserId && <ProfileActions person={openProfile} courtship={courtship} />}
+              />
               {!ownProfile && (
                 <div className="fixed bottom-0 left-0 right-0 z-20 flex items-center justify-center gap-4 border-t bg-white p-3 md:static md:mt-4 md:border-0 md:bg-transparent">
                   <Button
@@ -307,6 +325,21 @@ export default function Profiles() {
                 </div>
               )}
             </div>
+          )}
+
+          {!loading && !error && filter === 'keepsakes' && !openProfile && (
+            ranked.length > 0 ? (
+              <>
+                <h2 className="mb-1 text-xl font-bold">{countLabel}</h2>
+                <p className="mb-4 text-stone-600">Only you can see who you keep.</p>
+                <ProfileGrid people={ranked} items={[]} courting={courtship.data?.courting} onOpen={showProfile} />
+              </>
+            ) : (
+              <div className="py-16 text-center">
+                <p className="text-lg font-semibold">No keepsakes yet</p>
+                <p className="mx-auto max-w-[28em] text-stone-600">Open a profile and tap Keep to find it here later. Only you can see who you keep.</p>
+              </div>
+            )
           )}
 
           {!loading && !error && userType && targetType && (
@@ -346,7 +379,7 @@ export default function Profiles() {
                   </button>
                 </div>
                 {ranked.length > 0 ? (
-                  <ProfileGrid people={ranked} items={items} onOpen={showProfile} />
+                  <ProfileGrid people={ranked} items={items} courting={courtship.data?.courting} onOpen={showProfile} />
                 ) : (
                   <div className="py-16 text-center">
                     <p className="text-lg font-semibold">
