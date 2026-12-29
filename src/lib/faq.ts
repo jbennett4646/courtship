@@ -62,6 +62,13 @@ export const FAQ: { question: string; answer: Answer[] }[] = [
     ],
   },
   {
+    question: "Will Courtingly email me?",
+    answer: [
+      { text: "Yes. We'll email you if a message is waiting for you, or if someone shows interest in you, says yes to you, or asks to declare a courtship. The message itself is never in the email." },
+      { text: "You can turn these emails off in Settings, under Email me about." },
+    ],
+  },
+  {
     question: "How do I ask for a father's blessing?",
     answer: [
       { text: "When a father has made a profile for his daughter, a knight can open it and ask for his blessing with a short introduction. If he gives his blessing, you can write to each other. A request counts as one of your three." },
