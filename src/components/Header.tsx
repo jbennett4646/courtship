@@ -9,6 +9,8 @@ import { useToast } from '@/components/ui/use-toast';
 import { GoGear, GoSignOut } from "react-icons/go";
 import { GiCrownedHeart, GiNestedHearts, GiHeartKey, GiTiedScroll } from "react-icons/gi";
 import { cn } from '@/lib/utils';
+import { SealCount } from '@/components/WaxSeal';
+import { useTabCount } from '@/hooks/useTabCount';
 import { useCourtshipNews } from '@/hooks/useCourtship';
 import { useUnreadCounts } from '@/hooks/useUnreadCounts';
 
@@ -18,6 +20,7 @@ const Header = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const { total: unread } = useUnreadCounts(isLoggedIn);
   const news = useCourtshipNews(isLoggedIn);
+  useTabCount(unread + news);
   const isJoinPage = router.pathname.startsWith('/join');
   const isAuthPage = router.pathname === '/auth';
 
@@ -60,15 +63,10 @@ const Header = () => {
         )}
         onClick={onClick}
       >
-        <span className={cn("relative", badge > 0 && "sm:mr-1.5")}>
+        <span className={cn("relative", badge > 0 && "sm:mr-3")}>
           <Icon className="h-5 w-5 text-rose-500" />
           {badge > 0 && (
-            <span
-              aria-label={`${badge} new`}
-              className="absolute -right-2.5 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[11px] font-semibold leading-none text-white"
-            >
-              {badge > 99 ? '99+' : badge}
-            </span>
+            <SealCount count={badge} className="absolute -right-[15px] -top-3 h-[25px] w-[25px]" />
           )}
         </span>
         <span className="text-xs sm:text-sm">{label}</span>

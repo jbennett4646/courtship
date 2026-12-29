@@ -14,7 +14,7 @@ const ToastViewport = React.forwardRef<
   <ToastPrimitives.Viewport
     ref={ref}
     className={cn(
-      "fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col sm:max-w-[460px]",
+      "fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 sm:right-2 sm:top-[76px] sm:max-w-[460px]",
       className
     )}
     {...props}
@@ -23,7 +23,7 @@ const ToastViewport = React.forwardRef<
 ToastViewport.displayName = ToastPrimitives.Viewport.displayName
 
 const toastVariants = cva(
-  "group pointer-events-auto relative flex w-full items-center gap-4 overflow-hidden rounded-xl border border-[#d9b878] bg-[#fbeed5] py-4 pl-4 pr-12 font-alegreya text-[#2a1016] shadow-xl shadow-rose-950/20 transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full",
+  "group pointer-events-auto relative flex w-full items-center gap-4 overflow-hidden rounded-xl border border-[#d9b878] bg-[#fbeed5] py-4 pl-4 pr-12 font-alegreya text-[#2a1016] shadow-xl shadow-rose-950/20 transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-top-full",
   {
     variants: {
       variant: {
@@ -104,15 +104,15 @@ const ToastDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ToastPrimitives.Description
     ref={ref}
-    className={cn("text-lg leading-snug", className)}
+    className={cn("break-words text-lg leading-snug", className)}
     {...props}
   />
 ))
 ToastDescription.displayName = ToastPrimitives.Description.displayName
 
 // The wax seal: a heart for greetings, a check mark when something worked, and
-// an exclamation mark when it didn't.
-type ToastProps = React.ComponentPropsWithoutRef<typeof Toast> & { seal?: "heart" | "check" | "alert" }
+// an exclamation mark when it didn't. `person` shows their photo instead.
+type ToastProps = React.ComponentPropsWithoutRef<typeof Toast> & { seal?: "heart" | "check" | "alert"; person?: any }
 
 type ToastActionElement = React.ReactElement<typeof ToastAction>
 
