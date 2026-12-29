@@ -1,48 +1,102 @@
-import { Card, CardContent } from "@/components/ui/card";
+import { useEffect, useRef, useState } from "react";
+import Head from "next/head";
 import Header from "@/components/Header";
-import { Button } from "@/components/ui/button";
-import { GiLoveLetter } from "react-icons/gi";
+import { LedgerWindow } from "@/components/LedgerWindow";
+import { Fonts } from "@/components/join/shared";
+import { COUPLES, SAMPLES } from "@/lib/couples";
 
-const BlessedMatches = () => {
-  const handleEmailClick = () => {
-    window.location.href = "mailto:josh@joshwbennett.com?subject=Our%20Courtingly%20Marriage%20Story";
+const SHARE =
+  "mailto:josh@joshwbennett.com?subject=" +
+  encodeURIComponent("Our Courtingly Marriage Story") +
+  "&body=" +
+  encodeURIComponent(
+    [
+      "Wife's full name (with maiden name if you like):",
+      "Husband's full name:",
+      "Month and year you married:",
+      "Picture for your pane (rings, castle, heart, tree or cross):",
+      "",
+      "Our story:",
+      "",
+      "",
+      "We both agree to have our names and story shown on Courtingly's Marriage Ledger page, which anyone can see. (yes or no):",
+    ].join("\n")
+  );
+
+export default function MarriageLedger() {
+  const [couples, setCouples] = useState(COUPLES);
+  const [chosen, setChosen] = useState(COUPLES.length - 1); // the newest
+  const story = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const live = /(^|\.)courtingly\.love$/.test(window.location.hostname);
+    if (live || !new URLSearchParams(window.location.search).has("sample")) return;
+    setCouples(SAMPLES);
+    setChosen(0);
+  }, []);
+
+  const choose = (i: number) => {
+    setChosen(i);
+    // On a phone the story sits below the window, so bring it into view.
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => story.current?.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" }));
   };
 
+  const couple = couples[chosen];
   return (
     <>
-      <Header />
-      <div className="min-h-screen bg-gradient-to-b from-primary/5 via-primary/10 to-primary/20">
-        <div className="container mx-auto px-4 py-16">
-          <div className="max-w-4xl mx-auto">
-            <h1 className="text-3xl font-bold text-center mb-8">Marriage Ledger</h1>
-            <Card className="p-6">
-              <CardContent className="space-y-4 text-lg leading-relaxed">
-                <p className="text-center">
-                  Did you meet your spouse through Courtingly? If our platform played a role in your journey to finding your God-ordained match, we would love to hear your story!
-                </p>
-                <p className="text-center">
-                  Sharing your success inspires others to pursue meaningful, faith-centered relationships and reminds us of the beauty of building Christ-centered unions.
-                </p>
-                <p className="text-center">
-                  Please take a moment to tell us about your courtship and marriage—we may even feature your story to encourage others on their path to love.
-                </p>
-                <div className="flex justify-center pt-6">
-                  <Button 
-                    onClick={handleEmailClick}
-                    size="lg"
-                    className="text-lg px-8 flex items-center gap-2"
-                  >
-                    <GiLoveLetter className="h-5 w-5" />
-                    Share Your Story
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+      <Head>
+        <title>Marriage Ledger | Courtingly</title>
+        <meta name="description" content="The husbands and wives who met on Courtingly" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+      </Head>
+      <Fonts families="family=Grenze+Gotisch:wght@500" />
+      <div className="bg-white">
+        <Header />
+      </div>
+      <main className="flex-1 bg-[#24101a] font-alegreya text-[#ffe9ec]">
+        <div className="mx-auto grid max-w-[1120px] gap-x-20 px-5 py-9 sm:px-8 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] lg:grid-rows-[1fr_auto_1fr] lg:py-12">
+          <div className="text-center lg:col-start-2 lg:self-end lg:text-left">
+            <h1 className="text-[52px] font-medium leading-none text-[#ffd166] [font-family:'Grenze_Gotisch',Georgia,serif] lg:text-[68px]">Marriage Ledger</h1>
+            <p className="mx-auto mt-4 max-w-[24em] text-[22px] font-medium leading-snug lg:mx-0 lg:mt-5 lg:text-[26px]">
+              Every couple who meets here and marries lights a pane in the window.
+            </p>
+          </div>
+
+          <div className="mx-auto mt-7 w-full max-w-[460px] lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:max-w-none lg:self-center">
+            <LedgerWindow couples={couples} chosen={chosen} onChoose={choose} shareHref={SHARE} />
+          </div>
+
+          <div className="mt-8 text-center lg:col-start-2 lg:mt-4 lg:text-left">
+            <p className="mx-auto max-w-[27em] text-xl leading-normal lg:mx-0">
+              {couples.length > 0
+                ? "Tap a lit pane to read their story. If you met your husband or wife on Courtingly, we would love to add yours."
+                : "Did you meet your husband or wife on Courtingly? Be the first to light a pane, and tell others how God brought you together."}
+            </p>
+            <a
+              href={SHARE}
+              className="mt-6 inline-flex min-h-[56px] items-center justify-center rounded-xl bg-[#ffd166] px-8 text-[21px] font-bold text-[#2a1016] hover:bg-[#ffdc8a] focus:outline-none focus-visible:ring-4 focus-visible:ring-white"
+            >
+              Light your pane
+            </a>
+            <p className="mt-3 text-lg">
+              Or write to <span className="whitespace-nowrap">josh@joshwbennett.com</span>
+            </p>
+          </div>
+
+          <div ref={story} aria-live="polite" className="scroll-my-6 lg:col-start-2 lg:self-start">
+            {couple && (
+              <article className="mt-8 rounded-2xl bg-[#fbeed5] px-6 py-6 text-[#2a1016] sm:px-7">
+                <h2 className="break-words text-[32px] font-medium leading-tight text-[#9f1239] [font-family:'Grenze_Gotisch',Georgia,serif]">
+                  {couple.wife} &amp; {couple.husband}
+                </h2>
+                <p className="mt-1 text-lg">Married {couple.married}</p>
+                <p className="mt-3 whitespace-pre-line break-words text-[19px] leading-normal">{couple.story}</p>
+              </article>
+            )}
           </div>
         </div>
-      </div>
+      </main>
     </>
   );
-};
-
-export default BlessedMatches;
+}

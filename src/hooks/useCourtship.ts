@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 
 // Fired after any change, so every part of the page agrees.
 const CHANGED = "courtingly:courtship-changed";
-const announce = () => window.dispatchEvent(new Event(CHANGED));
+export const announceCourtshipNews = () => window.dispatchEvent(new Event(CHANGED));
 
 // Reload when something changes here, or when the person comes back to the tab.
 function useReload(load: () => void) {
@@ -89,7 +89,7 @@ export function useCourtship() {
       });
       return false;
     } finally {
-      announce(); // the other person may have acted first, so refresh either way
+      announceCourtshipNews(); // the other person may have acted first, so refresh either way
       setBusy(false);
     }
   }, []);
@@ -137,5 +137,5 @@ export function useCourtshipNews(enabled: boolean): number {
 
 export async function markCourtshipNewsSeen() {
   const { error } = await supabase.rpc("mark_courtship_news_seen");
-  if (!error) announce();
+  if (!error) announceCourtshipNews();
 }

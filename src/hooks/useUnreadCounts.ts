@@ -5,6 +5,7 @@ export type UnreadCounts = Record<string, number>; // sender id -> unread messag
 
 // Fired after a conversation is marked read, so the header and inbox agree.
 const CHANGED = "courtingly:unread-changed";
+export const announceUnread = () => window.dispatchEvent(new Event(CHANGED));
 
 export async function markConversationRead(otherUserId: string) {
   const { error } = await supabase.rpc("mark_conversation_read", {
@@ -12,7 +13,7 @@ export async function markConversationRead(otherUserId: string) {
   });
   // Errors are expected until the unread migration has been run; the site just
   // carries on without unread markers.
-  if (!error) window.dispatchEvent(new Event(CHANGED));
+  if (!error) announceUnread();
 }
 
 // Unread counts for the signed-in person. Pass false while signed out.
