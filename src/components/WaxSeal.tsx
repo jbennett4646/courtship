@@ -9,7 +9,7 @@ export function SealCount({ count, className }: { count: number; className?: str
   return (
     <svg viewBox="0 0 100 100" role="img" aria-label={`${count} new`} className={cn("h-6 w-6", className)}>
       <path d={WAX} fill="#9f1239" />
-      <text x="50" y={text.length > 1 ? 67 : 71} textAnchor="middle" fontSize={text.length > 1 ? 48 : 60} fontWeight="700" fill="#fff">{text}</text>
+      <text x="50" y={text.length > 1 ? 68 : 73} textAnchor="middle" fontSize={text.length > 1 ? 50 : 64} fontWeight="700" fill="#fff">{text}</text>
     </svg>
   );
 }

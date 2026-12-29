@@ -63,10 +63,10 @@ const Header = () => {
         )}
         onClick={onClick}
       >
-        <span className={cn("relative", badge > 0 && "sm:mr-3")}>
+        <span className={cn("relative", badge > 0 && "sm:mr-3.5")}>
           <Icon className="h-5 w-5 text-rose-500" />
           {badge > 0 && (
-            <SealCount count={badge} className="absolute -right-[15px] -top-3 h-[25px] w-[25px]" />
+            <SealCount count={badge} className="absolute -right-[17px] -top-[15px] h-[29px] w-[29px]" />
           )}
         </span>
         <span className="text-xs sm:text-sm">{label}</span>
