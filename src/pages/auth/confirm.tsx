@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/router'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
+import Link from 'next/link'
+import { SealedLetter, letterButton } from '@/components/SealedLetter'
 import { supabase } from '@/lib/supabase'
 
 export default function ConfirmPage() {
-  const router = useRouter()
   const [status, setStatus] = useState<'loading' | 'signed-in' | 'confirmed' | 'error'>('loading')
 
   useEffect(() => {
@@ -28,44 +26,21 @@ export default function ConfirmPage() {
     handleEmailConfirmation()
   }, [])
 
+  if (status === 'loading') return <SealedLetter title="One moment" lead="Confirming your email..." />
+
+  if (status === 'error') {
+    return (
+      <SealedLetter title="This link didn't work" lead="It may have expired, or already been used.">
+        <p className="mb-5 text-lg leading-snug">Try signing in. If your email still needs confirming, you can send a new link there.</p>
+        <Link href="/auth" className={letterButton}>Sign in</Link>
+      </SealedLetter>
+    )
+  }
+
+  const signedIn = status === 'signed-in'
   return (
-    <div className="container flex items-center justify-center min-h-screen py-10">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Email Confirmation</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {status === 'loading' && (
-            <p className="text-center">Verifying your email...</p>
-          )}
-          {(status === 'signed-in' || status === 'confirmed') && (
-            <div className="space-y-4">
-              <p className="text-center text-green-600">
-                Your email has been successfully verified!
-              </p>
-              <Button 
-                className="w-full" 
-                onClick={() => router.push(status === 'signed-in' ? '/join' : '/auth')}
-              >
-                {status === 'signed-in' ? 'Create Your Profile' : 'Continue to Sign In'}
-              </Button>
-            </div>
-          )}
-          {status === 'error' && (
-            <div className="space-y-4">
-              <p className="text-center text-red-600">
-                There was an error verifying your email. The link may have expired or been used already. Try signing in: if your email still needs confirming, you can send a new link there.
-              </p>
-              <Button 
-                className="w-full" 
-                onClick={() => router.push('/auth')}
-              >
-                Back to Sign In
-              </Button>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+    <SealedLetter title="You are confirmed" lead={signedIn ? 'Next, tell us a little about yourself.' : 'Sign in to tell us about yourself.'}>
+      <Link href={signedIn ? '/join' : '/auth'} className={letterButton}>{signedIn ? 'Create your profile' : 'Sign in'}</Link>
+    </SealedLetter>
   )
 }

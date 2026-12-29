@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { LetterField, SealedLetter, flapLink, letterButton } from '@/components/SealedLetter'
 import { authMessage, sendPasswordReset } from '@/lib/auth'
 
 export default function ForgotPasswordPage() {
@@ -21,40 +19,27 @@ export default function ForgotPasswordPage() {
     setIsLoading(false)
   }
 
+  const flap = <Link href="/auth" className={flapLink}>Back to sign in</Link>
+
+  if (sent) {
+    return (
+      <SealedLetter
+        title="Check your email"
+        lead={<p role="status">If <strong className="break-words">{email.trim()}</strong> has an account, a link to choose a new password is on its way.</p>}
+        flap={flap}
+      >
+        <p className="text-center text-lg leading-snug">Look in your spam folder too.</p>
+      </SealedLetter>
+    )
+  }
+
   return (
-    <div className="container flex items-center justify-center min-h-screen py-10">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Reset your password</CardTitle>
-          <CardDescription>
-            {sent
-              ? `If ${email.trim()} has an account, a link to choose a new password is on its way. Check your spam folder too.`
-              : "Enter your email and we'll send you a link to choose a new one."}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {!sent && (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <Input
-                type="email"
-                aria-label="Email"
-                autoComplete="email"
-                placeholder="Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-              {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? 'Sending...' : 'Send link'}
-              </Button>
-            </form>
-          )}
-          <Link href="/auth" className="block text-center text-sm underline">
-            Back to Sign In
-          </Link>
-        </CardContent>
-      </Card>
-    </div>
+    <SealedLetter title="Forgot your password?" lead="We will send you a link to choose a new one." flap={flap}>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <LetterField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        {error && <p role="alert" className="text-lg font-bold leading-snug text-rose-800">{error}</p>}
+        <button type="submit" disabled={isLoading} className={letterButton}>{isLoading ? 'Sending...' : 'Send link'}</button>
+      </form>
+    </SealedLetter>
   )
 }
