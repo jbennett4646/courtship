@@ -195,7 +195,7 @@ export function ConversationList({
               ? "Your messages couldn't load. Refresh the page to try again."
               : q
               ? "No one by that name."
-              : "No messages yet. Start a conversation by browsing profiles!"}
+              : "No messages yet. Once a pledge or favor is accepted, you can write to each other here."}
           </li>
         )}
       </ul>

@@ -49,7 +49,7 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
           link can open without signing in, so please choose photos you are comfortable sharing.
         </p>
         <p>
-          Pledges, favors and requests for a blessing are shown only to you and the person you send them to. Your keepsakes are
+          Pledges, favors, invitations and requests for a blessing are shown only to you and the person you send them to. Your keepsakes are
           shown only to you. If you declare a courtship, signed-in members can see that you are in one, but not with whom.
         </p>
         <p>

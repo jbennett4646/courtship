@@ -4,7 +4,7 @@
 
 import type { ProfileType } from "@/lib/profileRules";
 
-export type GestureKind = "pledge" | "favor" | "blessing";
+export type GestureKind = "pledge" | "favor" | "blessing" | "invitation";
 
 export type Gesture = {
   id: string;
@@ -43,7 +43,7 @@ export const titled = (p: Named): string => {
 
 // What I would send this person, if anything.
 export const kindFor = (me?: ProfileType | null, them?: ProfileType | null): GestureKind | null =>
-  me === "knight" && them === "lady" ? "pledge" : me === "knight" && them === "patriarch" ? "blessing" : me === "lady" && them === "knight" ? "favor" : null;
+  me === "knight" && them === "lady" ? "pledge" : me === "knight" && them === "patriarch" ? "blessing" : me === "lady" && them === "knight" ? "favor" : me === "patriarch" && them === "knight" ? "invitation" : null;
 
 type Words = {
   send: string; // the button, and the title of the window it opens
@@ -57,7 +57,7 @@ type Words = {
 export const WORDS: Record<GestureKind, Words> = {
   pledge: {
     send: "Pledge your interest",
-    about: (who) => `${who} will see your pledge and why you sent it. A pledge shows interest. It is not a promise to marry.`,
+    about: (who) => `${who} will see your pledge and why you sent it. If she grants her favor, you can write to each other. It is not a promise to marry.`,
     sent: (who) => `Your pledge is waiting for ${who}`,
     received: (who) => `${who} has pledged his interest`,
     accept: "Grant your favor",
@@ -65,7 +65,7 @@ export const WORDS: Record<GestureKind, Words> = {
   },
   favor: {
     send: "Send your favor",
-    about: (who) => `${who} will see your favor and why you sent it. A favor shows interest. It is not a promise to marry.`,
+    about: (who) => `${who} will see your favor and why you sent it. If he makes his pledge, you can write to each other. It is not a promise to marry.`,
     sent: (who) => `Your favor is waiting for ${who}`,
     received: (who) => `${who} has sent you her favor`,
     accept: "Make your pledge",
@@ -79,7 +79,18 @@ export const WORDS: Record<GestureKind, Words> = {
     accept: "Give your blessing",
     accepted: (who) => `${who} has given you his blessing`,
   },
+  invitation: {
+    send: "Invite him to call",
+    about: (who) => `${who} will see your invitation and why you sent it. If he accepts, you can write to each other.`,
+    sent: (who) => `Your invitation is waiting for ${who}`,
+    received: (who) => `${who} invites you to call`,
+    accept: "Accept his invitation",
+    accepted: (who) => `${who} has accepted your invitation`,
+  },
 };
+
+// The plain word for one: "a pledge", "his request"
+export const nounFor = (kind: GestureKind): string => (kind === "blessing" ? "request" : kind);
 
 // "in a courtship with Lady Sara" / "... with Mr. Bennett's daughter"
 export const courtingWith = (p: Named): string => (p?.type === "patriarch" ? `${titled(p)}'s daughter` : titled(p));

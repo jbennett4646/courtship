@@ -34,23 +34,37 @@ export const FAQ: { question: string; answer: Answer[] }[] = [
     question: "How does matchmaking work on Courtingly?",
     answer: [
       { text: "There is no swiping here. You browse full profiles, filter by what matters to you, and choose for yourself." },
-      { text: "When someone interests you, there are two ways to begin:", steps: ["Show your interest. A knight pledges his interest to a lady, and a lady sends a knight her favor.", "Write to them. You can send a message at any time, with or without a pledge or favor."] },
-      { text: "When a knight's pledge meets a lady's favor, you'll know the interest is shared, and you can go straight to your conversation. From there, the next steps are entirely up to you." },
+      { text: "When someone interests you:", steps: ["Show your interest, with a few words of your own. A knight pledges his interest to a lady, and a lady sends a knight her favor.", "They accept or kindly decline.", "Once they accept, you can write to each other."] },
+      { text: "No one can write to you until one of you has accepted the other. From there, the next steps are entirely up to you." },
     ],
   },
   {
     question: "What are pledges and favors?",
     answer: [
       { text: "In the days of tournaments, a lady might give a knight a ribbon to carry, called her favor. On Courtingly, a lady sends her favor and a knight makes his pledge. Both say the same thing: I would like to know you better." },
-      { text: "To send one, open someone's profile and tell them what drew you to them. They can accept or kindly decline. You can find everything you've sent and received under Messages, in Pledges and favors." },
+      { text: "To send one, open someone's profile and tell them what drew you to them. There is room for a note of up to 500 characters, so treat it as your opening letter. They can accept or kindly decline. You can find everything you've sent and received under Messages, in Pledges and favors." },
       { text: "You can have three waiting for an answer at a time, so each one means something. You can take one back at any time before it's answered. Once someone has kindly declined, you can't send them another." },
       { text: "A pledge or favor shows interest. It is not a promise to marry." },
     ],
   },
   {
+    question: "When can I write to someone?",
+    answer: [
+      { text: "As soon as a pledge, favor, blessing or invitation is accepted. It doesn't matter which of you sent it. You'll find a button to write on their profile, and your conversation under Messages." },
+      { text: "You can keep writing even if a courtship between you ends, unless one of you closes the conversation." },
+    ],
+  },
+  {
+    question: "Can I stop someone from writing to me?",
+    answer: [
+      { text: "Yes. Open the conversation, tap the three dots at the top, and choose Close this conversation. Neither of you will be able to write or show interest in the other again, and any courtship between you ends. This can't be undone." },
+      { text: "The messages stay in both inboxes. If someone has behaved badly, please also report it to josh@joshwbennett.com." },
+    ],
+  },
+  {
     question: "How do I ask for a father's blessing?",
     answer: [
-      { text: "When a father has made a profile for his daughter, a knight can open it and ask for his blessing with a short introduction. The father can give his blessing or kindly decline. A request counts as one of your three." },
+      { text: "When a father has made a profile for his daughter, a knight can open it and ask for his blessing with a short introduction. If he gives his blessing, you can write to each other. A request counts as one of your three." },
     ],
   },
   {
@@ -62,8 +76,8 @@ export const FAQ: { question: string; answer: Answer[] }[] = [
   {
     question: "What does it mean to declare a courtship?",
     answer: [
-      { text: "When you and someone else are ready to get to know only each other, you can declare a courtship from your conversation. You need to have accepted each other's interest, or both have written, and you both have to agree." },
-      { text: "Your profiles will then say you are in a courtship, but not with whom. Neither of you will receive new pledges, favors or requests for a blessing, and any still waiting will close." },
+      { text: "When you and someone else are ready to get to know only each other, you can declare a courtship from your conversation. You both have to agree." },
+      { text: "Your profiles will then say you are in a courtship, but not with whom. Neither of you will receive new pledges, favors, invitations or requests for a blessing, and any still waiting will close." },
       { text: "Either of you can end the courtship at any time in Settings. The other person will see that it has ended, and your messages stay." },
     ],
   },
@@ -83,6 +97,7 @@ export const FAQ: { question: string; answer: Answer[] }[] = [
     question: "Can fathers create a profile for their daughter?",
     answer: [
       { text: "Yes, Courtingly allows Patriarch profiles, where fathers can present a daughter's profile and oversee courtship inquiries." },
+      { text: "A knight can ask for your blessing, and you can invite a knight to call. Once either is accepted, you can write to each other. You can have three invitations waiting at a time." },
     ],
   },
   {

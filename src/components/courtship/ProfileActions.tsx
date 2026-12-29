@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { Bookmark } from "lucide-react";
 import type { CourtshipState } from "@/hooks/useCourtship";
-import { MOST_WAITING, WORDS, courtingWith, kindFor, titled } from "@/lib/courtship";
+import { MOST_WAITING, WORDS, courtingWith, kindFor, nounFor, titled } from "@/lib/courtship";
 import { cn } from "@/lib/utils";
 import { GestureDialog } from "./GestureDialog";
 import { Emblem, Why, primary, quiet } from "./parts";
@@ -12,17 +12,17 @@ import { Emblem, Why, primary, quiet } from "./parts";
 export function ProfileActions({ person, courtship }: { person: any; courtship: CourtshipState }) {
   const router = useRouter();
   const [writing, setWriting] = useState(false);
-  const { data, busy, actions, partnerId } = courtship;
+  const { data, busy, actions, partnerId, mayWrite } = courtship;
   const who = titled(person);
 
   // They're courting someone else, so leave them be.
   const taken = !!data?.courting.has(person.id) && partnerId !== person.id;
-  const write = !taken && (
-    <Link href={`/messages/${person.id}`} className={cn(quiet, "flex-1 sm:flex-none")}>
+  const write = mayWrite(person.id) && (
+    <Link href={`/messages/${person.id}`} className={cn(primary, "flex-1 sm:flex-none")}>
       Write to {person.type === "patriarch" ? who : person.first_name}
     </Link>
   );
-  if (!data) return <div className="mt-6 flex">{write}</div>;
+  if (!data) return null;
 
   const kind = kindFor(data.myType, person.type);
   const mine = data.gestures.find((g) => g.sender_id === data.me && g.recipient_id === person.id);
@@ -38,6 +38,7 @@ export function ProfileActions({ person, courtship }: { person: any; courtship: 
   const status = () => {
     if (partnerId === person.id) return <p className="font-semibold">You are in a courtship with {courtingWith(person)}.</p>;
     if (taken) return <p className="text-stone-700">{person.type === "patriarch" ? `${who}'s daughter` : who} is in a courtship and isn&apos;t looking for anyone new.</p>;
+    if (data.closed.has(person.id)) return <p className="text-stone-700">Your conversation with {who} is closed.</p>;
     if (theirs?.status === "waiting")
       return (
         <div className="rounded-2xl bg-rose-50 p-4 sm:p-5">
@@ -52,7 +53,7 @@ export function ProfileActions({ person, courtship }: { person: any; courtship: 
           </div>
         </div>
       );
-    if (matched) return <p className="font-semibold">{mine?.status === "accepted" ? WORDS[mine.kind].accepted(who) : `You accepted ${who}'s ${theirs?.kind === "blessing" ? "request" : theirs?.kind}`}.</p>;
+    if (matched) return <p className="font-semibold">{mine?.status === "accepted" ? WORDS[mine.kind].accepted(who) : `You accepted ${who}'s ${theirs ? nounFor(theirs.kind) : ""}`}.</p>;
     if (mine?.status === "waiting")
       return (
         <div className="flex flex-wrap items-center gap-x-3">
@@ -62,7 +63,7 @@ export function ProfileActions({ person, courtship }: { person: any; courtship: 
       );
     if (mine?.status === "declined") return <p className="text-stone-700">{who} has kindly declined.</p>;
     if (!kind) return null;
-    if (partnerId) return <p className="text-stone-700">You are in a courtship, so you can&apos;t send a {kind === "blessing" ? "request" : kind}.</p>;
+    if (partnerId) return <p className="text-stone-700">You are in a courtship, so you can&apos;t send a new {nounFor(kind)}.</p>;
     if (waiting >= MOST_WAITING)
       return (
         <p className="text-stone-700">
