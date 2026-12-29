@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import Header from '@/components/Header';
+import { EndCourtship } from '@/components/courtship/EndCourtship';
 import { AccountActions } from '@/components/settings/AccountActions';
 import { FieldEditor } from '@/components/settings/FieldEditor';
 import { ProfilePreview } from '@/components/settings/ProfilePreview';
@@ -207,6 +208,7 @@ export default function SettingsPage() {
             ))}
           </form>
 
+          <EndCourtship />
           <AccountActions email={email} />
         </div>
       </main>
