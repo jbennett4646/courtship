@@ -6,7 +6,7 @@ import Header from "@/components/Header";
 import { ProfilePhoto } from "@/components/ProfilePhoto";
 import { Emblem, Why, primary, quiet } from "@/components/courtship/parts";
 import { markCourtshipNewsSeen, useCourtship } from "@/hooks/useCourtship";
-import { MOST_WAITING, WORDS, courtingWith, dayText, titled } from "@/lib/courtship";
+import { MOST_WAITING, WORDS, courtingWith, dayText, nounFor, titled } from "@/lib/courtship";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
@@ -64,7 +64,7 @@ export default function CourtshipPage() {
     const gestures = data.gestures.filter((g) => people[g.sender_id === me ? g.recipient_id : g.sender_id]);
     const received = gestures.filter((g) => g.recipient_id === me && g.status === "waiting");
     const waiting = gestures.filter((g) => g.sender_id === me && g.status === "waiting");
-    const accepted = gestures.filter((g) => g.status === "accepted");
+    const accepted = gestures.filter((g) => g.status === "accepted" && !data.closed.has(g.sender_id === me ? g.recipient_id : g.sender_id));
     const declined = gestures.filter((g) => g.sender_id === me && g.status === "declined");
     const proposals = data.courtships.filter((c) => c.status === "proposed" && people[c.proposer_id === me ? c.partner_id : c.proposer_id]);
     const latest = data.courtships.find((c) => c.status === "active" || c.status === "ended");
@@ -153,7 +153,7 @@ export default function CourtshipPage() {
             accepted.map((g) => {
               const mine = g.sender_id === me;
               const person = people[mine ? g.recipient_id : g.sender_id];
-              return row(person, mine ? WORDS[g.kind].accepted(titled(person)) : `You accepted ${titled(person)}'s ${g.kind === "blessing" ? "request" : g.kind}`, null, write(person, quiet), g.id);
+              return row(person, mine ? WORDS[g.kind].accepted(titled(person)) : `You accepted ${titled(person)}'s ${nounFor(g.kind)}`, null, write(person, quiet), g.id);
             })
           )}
 
@@ -174,7 +174,7 @@ export default function CourtshipPage() {
             <Emblem kind={myType === "lady" ? "favor" : "pledge"} className="h-20 w-20" />
             <p className="mt-5 max-w-[30em] text-lg">
               {myType === "patriarch"
-                ? "When a knight asks for your blessing, you'll find his request here."
+                ? "Nothing here yet. When a knight interests you, open his profile and invite him to call. If a knight asks for your blessing, you'll find it here too."
                 : myType === "lady"
                 ? "Nothing here yet. When a knight interests you, open his profile and send him your favor."
                 : "Nothing here yet. When a lady interests you, open her profile and pledge your interest."}

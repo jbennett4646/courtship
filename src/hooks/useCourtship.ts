@@ -31,6 +31,7 @@ type Data = {
   courtships: Courtship[];
   kept: string[];
   courting: Set<string>; // everyone in a courtship, me included
+  closed: Set<string>; // people I have a closed conversation with
 };
 
 export type CourtshipState = ReturnType<typeof useCourtship>;
@@ -46,14 +47,15 @@ export function useCourtship() {
     const { data: { session } } = await supabase.auth.getSession();
     const me = session?.user.id;
     if (!me) return;
-    const [mine, gestures, courtships, kept, courting] = await Promise.all([
+    const [mine, gestures, courtships, kept, courting, closed] = await Promise.all([
       supabase.from("profiles").select("type").eq("id", me).maybeSingle(),
       supabase.from("gestures").select("*").order("created_at", { ascending: false }),
       supabase.from("courtships").select("*").order("created_at", { ascending: false }),
       supabase.from("keepsakes").select("profile_id").order("created_at", { ascending: false }),
       supabase.rpc("courting_ids"),
+      supabase.rpc("closed_ids"),
     ]);
-    const error = [mine, gestures, courtships, kept, courting].find((r) => r.error)?.error;
+    const error = [mine, gestures, courtships, kept, courting, closed].find((r) => r.error)?.error;
     if (error) {
       console.error("Error fetching courtship details:", error);
       setFailed(true);
@@ -67,6 +69,7 @@ export function useCourtship() {
       courtships: courtships.data ?? [],
       kept: (kept.data ?? []).map((k: any) => k.profile_id),
       courting: new Set((courting.data as string[] | null) ?? []),
+      closed: new Set((closed.data as string[] | null) ?? []),
     });
   }, []);
   useReload(load);
@@ -102,6 +105,7 @@ export function useCourtship() {
       declare: (other: string) => act(() => supabase.rpc("declare_courtship", { other_id: other })),
       answerCourtship: (from: string, accept: boolean) => act(() => supabase.rpc("answer_courtship", { from_id: from, accept })),
       endCourtship: (other: string) => act(() => supabase.rpc("end_courtship", { other_id: other })),
+      close: (other: string) => act(() => supabase.rpc("close_conversation", { with_id: other }), "This conversation is closed."),
       keep: (me: string, id: string, keep: boolean) =>
         act(
           () =>
@@ -117,7 +121,11 @@ export function useCourtship() {
   const active = data?.courtships.find((c) => c.status === "active") ?? null;
   const partnerId = active && data ? (active.proposer_id === data.me ? active.partner_id : active.proposer_id) : null;
 
-  return { data, failed, busy, actions, active, partnerId };
+  // Writing opens once either person has accepted, until one of them closes it.
+  const mayWrite = (id: string): boolean =>
+    !!data && !data.closed.has(id) && data.gestures.some((g) => g.status === "accepted" && (g.sender_id === id || g.recipient_id === id));
+
+  return { data, failed, busy, actions, active, partnerId, mayWrite };
 }
 
 // How much is waiting to be seen or answered. Pass false while signed out.

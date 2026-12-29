@@ -12,7 +12,7 @@ const no = cn(small, "border border-stone-400 bg-white hover:bg-stone-50");
 export function CourtshipBar({ person, bothWrote, courtship }: { person: any; bothWrote: boolean; courtship: CourtshipState }) {
   const [asking, setAsking] = useState(false);
   const { data, busy, actions, partnerId } = courtship;
-  if (!data || !person || (data.myType === "knight") === (person.type === "knight")) return null;
+  if (!data || !person || data.closed.has(person.id) || (data.myType === "knight") === (person.type === "knight")) return null;
 
   const id = person.id;
   const who = titled(person);

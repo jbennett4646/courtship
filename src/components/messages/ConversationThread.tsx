@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUp, ChevronLeft } from "lucide-react";
+import { ArrowUp, ChevronLeft, MoreVertical } from "lucide-react";
+import { ConfirmDialog } from "@/components/courtship/ConfirmDialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { CourtshipBar } from "@/components/courtship/CourtshipBar";
 import { ProfilePhoto, fullName } from "@/components/ProfilePhoto";
 import { useToast } from "@/components/ui/use-toast";
-import { useCourtship } from "@/hooks/useCourtship";
+import { announceCourtshipNews, useCourtship } from "@/hooks/useCourtship";
 import { markConversationRead } from "@/hooks/useUnreadCounts";
 import { dayLabel, timeLabel } from "@/lib/messageDates";
+import { titled } from "@/lib/courtship";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +34,9 @@ export function ConversationThread({
 }) {
   const { toast } = useToast();
   const courtship = useCourtship();
+  const [closing, setClosing] = useState(false);
+  const closed = !!courtship.data?.closed.has(recipientId);
+  const mayWrite = courtship.mayWrite(recipientId);
   const [messages, setMessages] = useState<Message[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [draft, setDraft] = useState("");
@@ -116,12 +122,15 @@ export function ConversationThread({
       setDraft("");
       await load();
       onSent();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error sending message:", error);
+      // 42501: the other person closed the conversation a moment ago.
+      const shut = error?.code === "42501";
+      if (shut) announceCourtshipNews();
       toast({
         variant: "destructive",
         title: "Your message wasn't sent",
-        description: "It's still in the box. Please try again.",
+        description: shut ? "This conversation is no longer open." : "It's still in the box. Please try again.",
       });
     } finally {
       setSending(false);
@@ -161,6 +170,31 @@ export function ConversationThread({
             >
               Profile
             </Link>
+            {mayWrite && (
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger aria-label="More choices" className="flex h-11 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                  <MoreVertical className="h-5 w-5" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={() => setClosing(true)} className="min-h-[44px] cursor-pointer px-4 text-base">
+                    Close this conversation
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+            <ConfirmDialog
+              open={closing}
+              title="Close this conversation?"
+              text={`You and ${titled(recipient)} won't be able to write to each other or show interest again.${courtship.partnerId === recipientId ? " It also ends your courtship." : ""} This can't be undone. The messages stay in both inboxes.`}
+              yes="Close for good"
+              no="Keep it open"
+              busy={courtship.busy}
+              onClose={() => setClosing(false)}
+              onYes={async () => {
+                await courtship.actions.close(recipientId);
+                setClosing(false);
+              }}
+            />
           </>
         )}
       </div>
@@ -234,29 +268,47 @@ export function ConversationThread({
               ? "Loading messages..."
               : status === "error"
               ? "This conversation couldn't load. Refresh the page to try again."
-              : `Say hello${firstName ? ` to ${firstName}` : ""}.`}
+              : closed || !courtship.data
+              ? ""
+              : mayWrite
+              ? `Say hello${firstName ? ` to ${firstName}` : ""}.`
+              : "You can write to each other once one of you accepts."}
           </p>
         )}
       </div>
 
-      <form onSubmit={send} className="flex gap-2 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:px-6">
-        <input
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          aria-label="Your message"
-          placeholder={firstName ? `Write to ${firstName}` : "Write a message"}
-          autoComplete="off"
-          className="h-12 min-w-0 flex-1 rounded-full border border-input bg-background px-5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-        />
-        <button
-          type="submit"
-          aria-label="Send"
-          disabled={!draft.trim() || sending}
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-white disabled:bg-zinc-400"
-        >
-          <ArrowUp className="h-5 w-5" />
-        </button>
-      </form>
+      {mayWrite || courtship.failed ? (
+        <form onSubmit={send} className="flex gap-2 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:px-6">
+          <input
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            aria-label="Your message"
+            placeholder={firstName ? `Write to ${firstName}` : "Write a message"}
+            autoComplete="off"
+            className="h-12 min-w-0 flex-1 rounded-full border border-input bg-background px-5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+          />
+          <button
+            type="submit"
+            aria-label="Send"
+            disabled={!draft.trim() || sending}
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-white disabled:bg-zinc-400"
+          >
+            <ArrowUp className="h-5 w-5" />
+          </button>
+        </form>
+      ) : (
+        courtship.data && recipient && (
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-center text-zinc-700">
+            {closed ? (
+              <p className="py-2">This conversation is closed.</p>
+            ) : (
+              <Link href={`/profiles?view=${recipientId}`} className="flex min-h-[48px] items-center rounded-xl bg-rose-700 px-6 font-semibold text-white hover:bg-rose-800">
+                See {titled(recipient)}&apos;s profile
+              </Link>
+            )}
+          </div>
+        )
+      )}
     </div>
   );
 }
