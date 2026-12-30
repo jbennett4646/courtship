@@ -109,7 +109,7 @@ export default function CourtshipPage() {
             "Courtship",
             <>
               {partner && row(partner, `You are in a courtship with ${courtingWith(partner)}`, <p className="mt-1">Since {dayText(active?.began_at)}. You can end it in <Link href="/settings" className="font-semibold text-rose-700 underline underline-offset-4">Settings</Link>.</p>, write(partner), "partner")}
-              {former && row(former, `Your courtship with ${courtingWith(former)} has ended`, <p className="mt-1">You can send and receive pledges and favors again.</p>, null, "former")}
+              {former && row(former, `Your courtship with ${courtingWith(former)} has ended`, <p className="mt-1">You show in Browse again, and you can send and receive pledges and favors.</p>, null, "former")}
               {proposals.map((c) => {
                 const mine = c.proposer_id === me;
                 const person = people[mine ? c.partner_id : c.proposer_id];
@@ -118,7 +118,7 @@ export default function CourtshipPage() {
                   : row(
                       person,
                       `${titled(person)} asks to declare a courtship`,
-                      <p className="mt-1">If you accept, your profiles will say you&apos;re in a courtship, and you&apos;ll both stop receiving pledges and favors.</p>,
+                      <p className="mt-1">If you accept, other members won&apos;t see either of you in Browse, and your other conversations will pause, except with fathers.</p>,
                       <>
                         <button type="button" disabled={busy} onClick={() => actions.answerCourtship(person.id, true)} className={primary}>Accept</button>
                         <button type="button" disabled={busy} onClick={() => actions.answerCourtship(person.id, false)} className={quiet}>Not yet</button>
@@ -153,7 +153,7 @@ export default function CourtshipPage() {
             accepted.map((g) => {
               const mine = g.sender_id === me;
               const person = people[mine ? g.recipient_id : g.sender_id];
-              return row(person, mine ? WORDS[g.kind].accepted(titled(person)) : `You accepted ${titled(person)}'s ${nounFor(g.kind)}`, null, write(person, quiet), g.id);
+              return row(person, mine ? WORDS[g.kind].accepted(titled(person)) : `You accepted ${titled(person)}'s ${nounFor(g.kind)}`, data.resting.has(person.id) && <p className="mt-1">You can&apos;t write to each other while one of you is in a courtship.</p>, !data.resting.has(person.id) && write(person, quiet), g.id);
             })
           )}
 

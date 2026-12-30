@@ -138,6 +138,9 @@ export default function Profiles() {
       ? (filter as TargetType)
       : 'knight';
 
+  // Couples in a courtship aren't shown to anyone else, so wait to know who they are.
+  const busy = loading || (!!userType && !courtship.data && !courtship.failed);
+
   // Who this person may see, before their own filters are applied.
   const visibleProfiles = profiles.filter((profile) => {
     if (!userType || !filter || !currentUserId) return false;
@@ -154,6 +157,9 @@ export default function Profiles() {
     if (filter === 'keepsakes') {
       return kept.includes(profile.id) && (userType === 'knight') !== (profile.type === 'knight');
     }
+
+    // Nobody browses their way to someone who's taken.
+    if (courtship.data?.courting.has(profile.id) && profile.id !== courtship.partnerId) return false;
 
     // Role-based visibility
     if (userType === 'knight') {
@@ -277,7 +283,7 @@ export default function Profiles() {
             </div>
           )}
 
-          {loading && (
+          {busy && !error && (
             <div className="text-center py-8">
               <p className="text-lg">Loading profiles...</p>
             </div>
@@ -293,13 +299,13 @@ export default function Profiles() {
             </div>
           )}
 
-          {!loading && !error && me && !me.founder && (
+          {!busy && !error && me && !me.founder && (
             <div className="mb-4 empty:hidden sm:mb-6">
               <ProfileProgress profile={me} link />
             </div>
           )}
 
-          {!loading && !error && userType && openProfile && (
+          {!busy && !error && userType && openProfile && (
             <div className={cn(!ownProfile && "pb-24 md:pb-0")}>
               {!ownProfile && (
                 <div className="mb-4">
@@ -344,7 +350,7 @@ export default function Profiles() {
             </div>
           )}
 
-          {!loading && !error && filter === 'keepsakes' && !openProfile && (
+          {!busy && !error && filter === 'keepsakes' && !openProfile && (
             ranked.length > 0 ? (
               <>
                 <h2 className="mb-1 text-xl font-bold">{countLabel}</h2>
@@ -359,7 +365,7 @@ export default function Profiles() {
             )
           )}
 
-          {!loading && !error && userType && targetType && (
+          {!busy && !error && userType && targetType && (
             // Kept mounted while a profile is open so the panel keeps its place.
             <div className={cn("lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-8", openProfile && "hidden lg:hidden")}>
               <aside

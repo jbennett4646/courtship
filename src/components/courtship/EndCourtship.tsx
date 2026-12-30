@@ -40,7 +40,7 @@ export function EndCourtship() {
       <ConfirmDialog
         open={asking}
         title="End this courtship?"
-        text={`${partner ? titled(partner) : "The other person"} will see that it has ended. Your messages stay, and you can both send and receive pledges and favors again.`}
+        text={`${partner ? titled(partner) : "The other person"} will see that it has ended. Your messages stay. You'll both show in Browse again, your other conversations will open again, and you can send and receive pledges and favors.`}
         yes="End courtship"
         no="Keep courting"
         busy={busy}

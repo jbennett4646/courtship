@@ -25,7 +25,7 @@ export const PRIVACY = {
 
 Your profile is shown only to signed-in members and the owner of Courtingly. Photos are stored at a web address that anyone with the exact link can open without signing in, so please choose photos you are comfortable sharing.
 
-Pledges, favors, invitations and requests for a blessing are shown only to you and the person you send them to. Your keepsakes are shown only to you. If you declare a courtship, signed-in members can see that you are in one, but not with whom.
+Pledges, favors, invitations and requests for a blessing are shown only to you and the person you send them to. Your keepsakes are shown only to you. If you declare a courtship, you no longer show in Browse, and members who find your profile another way can see that you are in one, but not with whom.
 
 The owner of Courtingly can see each member's name, email, how much of their profile is finished, and when they were last here, so he can look after the site. He can't open your messages, except as described below.
 

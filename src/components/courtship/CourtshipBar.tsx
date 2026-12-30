@@ -60,7 +60,7 @@ export function CourtshipBar({ person, bothWrote, courtship }: { person: any; bo
       <ConfirmDialog
         open={asking}
         title="Declare a courtship?"
-        text={`We'll ask ${who}. If you both agree, your profiles will say you're in a courtship, though not with whom, and neither of you will receive new pledges or favors. Either of you can end it in Settings.`}
+        text={`We'll ask ${who}. If you both agree, other members won't see either of you in Browse, and your other conversations will pause, except with fathers. Either of you can end it in Settings.`}
         yes={`Ask ${who}`}
         no="Not yet"
         busy={busy}
