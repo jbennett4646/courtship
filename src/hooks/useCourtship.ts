@@ -27,6 +27,8 @@ function useReload(load: () => void) {
 type Data = {
   me: string;
   myType: ProfileType | null;
+  founder: boolean; // me: here to help, not to be matched
+  complete: boolean; // my own profile, so I can show interest
   gestures: Gesture[];
   courtships: Courtship[];
   kept: string[];
@@ -48,7 +50,7 @@ export function useCourtship() {
     const me = session?.user.id;
     if (!me) return;
     const [mine, gestures, courtships, kept, courting, closed] = await Promise.all([
-      supabase.from("profiles").select("type").eq("id", me).maybeSingle(),
+      supabase.from("profiles").select("type, founder, complete").eq("id", me).maybeSingle(),
       supabase.from("gestures").select("*").order("created_at", { ascending: false }),
       supabase.from("courtships").select("*").order("created_at", { ascending: false }),
       supabase.from("keepsakes").select("profile_id").order("created_at", { ascending: false }),
@@ -65,6 +67,8 @@ export function useCourtship() {
     setData({
       me,
       myType: (mine.data?.type as ProfileType) ?? null,
+      founder: !!mine.data?.founder,
+      complete: !!mine.data?.complete,
       gestures: gestures.data ?? [],
       courtships: courtships.data ?? [],
       kept: (kept.data ?? []).map((k: any) => k.profile_id),

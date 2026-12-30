@@ -17,6 +17,7 @@ export type Fact = { text: string; match: boolean };
 // Some answers only appear on a profile when they are one of these. The person
 // still sees all of their own answers in Settings.
 const SHOWN_ONLY_IF: Record<string, (v: string) => boolean> = {
+  distinctive_features: (v) => v !== "None in particular",
   baptized: (v) => v === "I have been baptized",
   virtue_status: (v) => v === "My virtue is unclaimed",
   chastity_preference: (v) => v === "Committed to chastity until marriage",

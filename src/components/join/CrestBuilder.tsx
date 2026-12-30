@@ -33,7 +33,7 @@ export function CrestBuilder({ signUp }: { signUp: SignUp }) {
     heading.current?.focus();
   };
   const next = () => {
-    if (joined) return router.push("/profiles");
+    if (joined) return router.push("/settings");
     const missing = check(step.needs);
     if (missing) return setProblem(missing);
     if (last) return join();
@@ -109,9 +109,9 @@ export function CrestBuilder({ signUp }: { signUp: SignUp }) {
   };
 
   const title = joined ? `Your crest is ready, ${answers.first_name}` : step.title;
-  const hint = joined ? "It sits on your family's profile, and it changes whenever your answers do. Add what you hope for in a suitor next." : step.hint;
+  const hint = joined ? "It sits on your family's profile, and it changes whenever your answers do. Answer the rest of the questions, and knights will be able to see you." : step.hint;
   const skipping = !!step.field && !isAnswered(step.field);
-  const nextLabel = joined ? "Meet the knights" : saving ? "Raising your banner..." : last ? (skipping ? "Join, add a photo later" : "Join the Realm") : skipping ? "Skip for now" : "Next";
+  const nextLabel = joined ? "Finish our profile" : saving ? "Raising your banner..." : last ? (skipping ? "Join, add a photo later" : "Join the Realm") : skipping ? "Skip for now" : "Next";
 
   return (
     <main className="flex min-h-[100dvh] flex-col bg-[#4c0519] text-stone-900 [font-family:'Alegreya_Sans',system-ui,sans-serif] lg:flex-row">
@@ -138,8 +138,8 @@ export function CrestBuilder({ signUp }: { signUp: SignUp }) {
             {nextLabel}
           </button>
           {joined && (
-            <button type="button" onClick={() => router.push("/settings")} className="mt-1 min-h-[48px] w-full text-lg font-bold text-rose-800">
-              Add more to our profile
+            <button type="button" onClick={() => router.push("/profiles")} className="mt-1 min-h-[48px] w-full text-lg font-bold text-rose-800">
+              Look around first
             </button>
           )}
         </div>

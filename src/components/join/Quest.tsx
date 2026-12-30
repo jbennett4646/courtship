@@ -47,7 +47,7 @@ export function Quest({ signUp }: { signUp: SignUp }) {
     heading.current?.focus();
   };
   const next = () => {
-    if (joined) return router.push("/profiles");
+    if (joined) return router.push("/settings");
     const missing = check(needs);
     if (missing) return setProblem(missing);
     if (step === STEPS.length - 1) return join();
@@ -67,7 +67,7 @@ export function Quest({ signUp }: { signUp: SignUp }) {
   }[id];
 
   const optional = (id === "pets" && !answers.pets) || (id === "table" && !answers.family_goals);
-  const nextLabel = joined ? "Meet the ladies" : saving ? "Opening the gates..." : id === "photo" ? (answers.profile_image ? "Join the Realm" : "Join, add a photo later") : optional ? "Skip for now" : "Next";
+  const nextLabel = joined ? "Finish my profile" : saving ? "Opening the gates..." : id === "photo" ? (answers.profile_image ? "Join the Realm" : "Join, add a photo later") : optional ? "Skip for now" : "Next";
 
   const choices = (key: string, options: [string, string][], columns = "grid-cols-2") => (
     <div className={cn("grid gap-2.5", columns)}>
@@ -224,7 +224,7 @@ export function Quest({ signUp }: { signUp: SignUp }) {
     table: { controls: choices("family_goals", FAMILY.map(([v, l]) => [v, l])), both: table, picture: <div className="scale-[1.45]">{table}</div> },
     photo: { controls: <p className="hidden max-w-[440px] text-2xl leading-snug lg:block">A clear photo of your face works best.</p>, both: photo, picture: photo },
     done: {
-      controls: <p className="max-w-[470px] text-center text-xl leading-snug lg:text-left lg:text-2xl">Your profile is open. The more you add, the more a lady will know about you.</p>,
+      controls: <p className="max-w-[470px] text-center text-xl leading-snug lg:text-left lg:text-2xl">One quest remains. Answer the rest of the questions and add a photo, and ladies will be able to see you.</p>,
       both: <Castle className="w-[230px]" />,
       picture: <Castle className="w-[480px] max-w-[80%]" />,
     },
@@ -259,8 +259,8 @@ export function Quest({ signUp }: { signUp: SignUp }) {
           {nextLabel}
         </button>
         {joined && (
-          <button type="button" onClick={() => router.push("/settings")} className="mt-2 min-h-[48px] text-lg font-semibold underline underline-offset-4 lg:self-start">
-            Add more to my profile
+          <button type="button" onClick={() => router.push("/profiles")} className="mt-2 min-h-[48px] text-lg font-semibold underline underline-offset-4 lg:self-start">
+            Look around first
           </button>
         )}
       </div>
