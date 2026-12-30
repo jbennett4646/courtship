@@ -9,7 +9,7 @@ const pathOf = (url: string) => url.split(/[?#]/)[0];
 
 // Asks before leaving with unsaved changes: by a link, the back button or
 // signing out. Closing the tab shows the browser's own question instead.
-export function UnsavedChanges({ dirty, saving, onSave }: { dirty: boolean; saving: boolean; onSave: () => Promise<boolean> }) {
+export function UnsavedChanges({ what = "your profile", dirty, saving, onSave }: { what?: string; dirty: boolean; saving: boolean; onSave: () => Promise<boolean> }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const answer = useRef<((leave: boolean) => void) | null>(null);
@@ -69,7 +69,7 @@ export function UnsavedChanges({ dirty, saving, onSave }: { dirty: boolean; savi
     <AlertDialog open={open} onOpenChange={(next) => !next && !saving && settle(false)}>
       <AlertDialogContent className="w-[calc(100%-2rem)] max-w-[460px] rounded-2xl p-6 text-stone-900">
         <AlertDialogTitle className="text-2xl font-bold tracking-tight">Save your changes?</AlertDialogTitle>
-        <AlertDialogDescription className="mt-2.5 text-base text-stone-700">You changed your profile but haven&apos;t saved it yet.</AlertDialogDescription>
+        <AlertDialogDescription className="mt-2.5 text-base text-stone-700">You changed {what} but haven&apos;t saved it yet.</AlertDialogDescription>
         <div className="mt-6 flex flex-col gap-2.5">
           <button type="button" disabled={saving} className={primary} onClick={async () => settle(await onSave())}>
             {saving ? "Saving..." : "Save and leave"}

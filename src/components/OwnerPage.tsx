@@ -80,11 +80,11 @@ export function OwnerPage({ name }: { name: string }) {
           </div>
         )}
         <div className="mx-auto max-w-[1080px] px-5 py-11 sm:px-10 lg:py-20">
-          {page.sections.map(({ heading, paragraphs, write }) => (
-            <section key={heading} className="border-b border-[#e6d9d6] py-8 first:pt-0 last:border-0 last:pb-0 md:grid md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-10 lg:py-10">
+          {page.sections.map(({ heading, paragraphs, write }, i) => (
+            <section key={i} className="border-b border-[#e6d9d6] py-8 first:pt-0 last:border-0 last:pb-0 md:grid md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-10 lg:py-10">
               <h2 className="mb-2.5 text-[29px] font-extrabold leading-[1.08] text-rose-800 lg:text-[38px]">{heading}</h2>
               <div>
-                {paragraphs.map((p) => <p key={p} className="mb-4 last:mb-0">{words(p)}</p>)}
+                {paragraphs.map((p, n) => <p key={n} className="mb-4 last:mb-0">{words(p)}</p>)}
                 {write && (
                   <>
                     <a href={`mailto:${CONTACT}`} className="mt-5 inline-flex min-h-[54px] items-center justify-center rounded-xl bg-rose-700 px-8 text-[20px] font-bold text-white hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-300">Write to me</a>
