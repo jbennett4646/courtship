@@ -88,7 +88,7 @@ export function MessagesView({ recipientId }: { recipientId?: string }) {
               />
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-muted-foreground">
-                {missing ? "This person is no longer on Courtingly." : "Choose a conversation to read it here."}
+                {missing ? "This person isn't on Courtingly right now." : "Choose a conversation to read it here."}
                 {missing && (
                   <button
                     type="button"

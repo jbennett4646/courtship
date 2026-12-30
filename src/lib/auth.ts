@@ -9,6 +9,7 @@ const MESSAGES: Record<string, string> = {
   email_address_not_authorized: "We couldn't send a confirmation email. Please try again later.",
   email_exists: "That email already has an account here.",
   email_address_invalid: "That doesn't look like a working email address. Please check it.",
+  user_banned: "This account has been closed. If you think that's a mistake, write to josh@joshwbennett.com.",
   same_password: "Please choose a password you haven't used here before.",
 }
 

@@ -2,6 +2,7 @@ import type { AppProps } from 'next/app'
 import '../styles/globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { Arrivals } from "@/components/Arrivals"
+import { StandingNotice } from "@/components/StandingNotice"
 import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import Footer from '@/components/Footer';
@@ -38,6 +39,7 @@ export default function App({ Component, pageProps, router }: AppProps) {
         {!/^\/(join|faq|privacy-policy)/.test(router.pathname) && <Footer />}
         <Toaster />
         <Arrivals />
+        <StandingNotice />
       </div>
     </>
   )

@@ -117,7 +117,16 @@ export const FAQ: { question: string; answer: Answer[] }[] = [
   {
     question: "Can I report inappropriate behavior?",
     answer: [
-      { text: "Yes, any user engaging in dishonest, disrespectful, or immoral behavior can be reported. Send an email to josh@joshwbennett.com to report any inappropriate behavior." },
+      { text: "Yes. Please report anyone who is dishonest, disrespectful or immoral, or who asks you for money. On their profile, choose Report. In a conversation, open the three dots at the top and choose Report." },
+      { text: "The person is never told who reported them. If you report from a conversation, we'll see your recent messages with that person so we can understand what happened. You can close the conversation at the same time." },
+      { text: "In an emergency, or if you are in danger, call 911 first." },
+    ],
+  },
+  {
+    question: "What happens after I report someone?",
+    answer: [
+      { text: "A real person reads every report. Nobody is punished automatically. Depending on what happened, we may do nothing, give a warning, pause the account while it's looked into, or ban the person from Courtingly." },
+      { text: "A paused or banned member's profile is hidden, and they can't write to anyone." },
     ],
   },
   {

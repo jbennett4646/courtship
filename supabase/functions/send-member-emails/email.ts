@@ -79,7 +79,7 @@ export function wordsFor(d: Due): Words {
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-type Letter = { title: string; text: string; button: string; link: string; note?: string; foot: string };
+type Letter = { title: string; text: string; button?: string; link?: string; note?: string; foot: string };
 
 // Also used for the sign-up and password emails, which are pasted into
 // Supabase (see supabase/templates).
@@ -97,7 +97,7 @@ export function letter(w: Letter): string {
 <td width="88%" align="center" bgcolor="#fbeed5" style="padding:14px 22px 10px;border-left:2px solid #d9b878;border-right:2px solid #d9b878">
 <h1 style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:32px;line-height:38px;color:#9f1239">${esc(w.title)}</h1>
 <p style="margin:14px 0 24px;${sans};font-size:18px;line-height:27px;color:#2a1016">${esc(w.text)}</p>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#be123c" style="border-radius:10px"><a href="${w.link}" style="display:inline-block;padding:16px 34px;${sans};font-size:18px;font-weight:bold;color:#ffffff;text-decoration:none">${esc(w.button)}</a></td></tr></table>
+${w.button ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#be123c" style="border-radius:10px"><a href="${w.link}" style="display:inline-block;padding:16px 34px;${sans};font-size:18px;font-weight:bold;color:#ffffff;text-decoration:none">${esc(w.button)}</a></td></tr></table>` : ""}
 ${w.note ? `<p style="margin:22px 0 0;${sans};font-size:15px;line-height:22px;color:#5c4030">${esc(w.note)}</p>` : ""}
 </td><td width="6%" style="font-size:0">&nbsp;</td></tr>
 <tr><td colspan="3" style="font-size:0;line-height:0"><img src="${SITE}/email/letter-bottom.png" width="600" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>
@@ -113,5 +113,69 @@ export function render(d: Due): { subject: string; html: string; text: string } 
     subject: w.title,
     html: letter({ ...w, link, foot: `You can turn these emails off in <a href="${settings}" style="color:#6b3a48">Settings</a>.` }),
     text: [w.title, w.text, `${w.button}: ${link}`, w.note, `Turn these emails off in Settings: ${settings}`].filter(Boolean).join("\n\n"),
+  };
+}
+
+// Reports, and what was decided about them.
+export type Notice = { id: string; email: string; kind: string; details: any };
+
+const REASONS: Record<string, string> = {
+  inappropriate: "Inappropriate or immoral",
+  dishonest: "Dishonest or a fake profile",
+  money: "Asked for money",
+  harassment: "Harassing or threatening",
+  other: "Something else",
+};
+
+const CONTACT = "josh@joshwbennett.com";
+const DECISIONS: Record<string, { title: string; text: string; note: string }> = {
+  warned: {
+    title: "A warning from Courtingly",
+    text: "Another member reported something you wrote or did on Courtingly, and we agree it wasn't right. Please treat everyone here with honor.",
+    note: "If it happens again, you may lose your account.",
+  },
+  paused: {
+    title: "Your account is paused",
+    text: "Another member reported something you wrote or did on Courtingly. While your account is paused, your profile is hidden and you can't write to anyone.",
+    note: `If you have questions, reply to this email or write to ${CONTACT}.`,
+  },
+  banned: {
+    title: "Your account has been closed",
+    text: "Another member reported something you wrote or did on Courtingly. After looking into it, we have closed your account.",
+    note: `If you think that's a mistake, reply to this email or write to ${CONTACT}.`,
+  },
+  lifted: {
+    title: "Your account is open again",
+    text: "Your profile is showing again, and you can write to people as before. Thank you for your patience.",
+    note: "",
+  },
+};
+
+export function renderNotice(n: Notice): { subject: string; html: string; text: string } {
+  if (n.kind === "report") {
+    // To the owner: plain on purpose, like the sign-up alert.
+    const name = (p: any) => titled({ other_type: p?.type, first_name: p?.first_name, last_name: p?.last_name } as Due);
+    const full = (p: any) => [plain(p?.first_name), plain(p?.last_name)].filter(Boolean).join(" ") || "Someone";
+    const link = `${SITE}/review?report=${n.details.id}`;
+    const why = REASONS[n.details.reason] ?? "Something else";
+    const note = String(n.details.note ?? "");
+    return {
+      subject: `Report: ${name(n.details.reported)}`,
+      html: `<p><strong>${esc(full(n.details.reporter))}</strong> reported <strong>${esc(full(n.details.reported))}</strong> on Courtingly.</p>
+<p><strong>Reason:</strong> ${esc(why)}</p>
+${note ? `<p><strong>Details:</strong> ${esc(note).replace(/\n/g, "<br>")}</p>` : ""}
+<p><a href="${link}">Review this report</a></p>
+<p>Nothing happens to them until you decide.</p>`,
+      text: [`${full(n.details.reporter)} reported ${full(n.details.reported)} on Courtingly.`, `Reason: ${why}`, note && `Details: ${note}`, `Review this report: ${link}`, "Nothing happens to them until you decide."].filter(Boolean).join("\n\n"),
+    };
+  }
+  const d = DECISIONS[n.kind];
+  if (!d) throw new Error(`No email for ${n.kind}`);
+  const words = String(n.details?.words ?? "").trim();
+  const text = words ? `${d.text} ${words}` : d.text;
+  return {
+    subject: d.title,
+    html: letter({ title: d.title, text, note: d.note || undefined, ...(n.kind === "lifted" ? { button: "Return to Courtingly", link: SITE } : {}), foot: "This email is about your account." }),
+    text: [d.title, text, d.note].filter(Boolean).join("\n\n"),
   };
 }

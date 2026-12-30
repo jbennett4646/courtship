@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import Header from '@/components/Header';
 import { EndCourtship } from '@/components/courtship/EndCourtship';
 import { AccountActions } from '@/components/settings/AccountActions';
+import { ReviewLink } from '@/components/settings/ReviewLink';
 import { EmailChoices } from '@/components/settings/EmailChoices';
 import { FieldEditor } from '@/components/settings/FieldEditor';
 import { ProfilePreview } from '@/components/settings/ProfilePreview';
@@ -211,6 +212,7 @@ export default function SettingsPage() {
 
           <EndCourtship />
           <EmailChoices userId={saved.id} />
+          <ReviewLink />
           <AccountActions email={email} />
         </div>
       </main>

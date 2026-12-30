@@ -5,6 +5,7 @@ import { Bookmark } from "lucide-react";
 import type { CourtshipState } from "@/hooks/useCourtship";
 import { MOST_WAITING, WORDS, courtingWith, kindFor, nounFor, titled } from "@/lib/courtship";
 import { cn } from "@/lib/utils";
+import { ReportDialog } from "@/components/ReportDialog";
 import { GestureDialog } from "./GestureDialog";
 import { Emblem, Why, primary, quiet } from "./parts";
 
@@ -12,6 +13,7 @@ import { Emblem, Why, primary, quiet } from "./parts";
 export function ProfileActions({ person, courtship }: { person: any; courtship: CourtshipState }) {
   const router = useRouter();
   const [writing, setWriting] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const { data, busy, actions, partnerId, mayWrite } = courtship;
   const who = titled(person);
 
@@ -87,7 +89,13 @@ export function ProfileActions({ person, courtship }: { person: any; courtship: 
           <Bookmark aria-hidden="true" className={cn("h-5 w-5", kept && "fill-rose-700 text-rose-700")} />
           {kept ? "Kept" : "Keep"}
         </button>
+        {person.id !== data.me && (
+          <button type="button" onClick={() => setReporting(true)} className="min-h-[46px] rounded-xl px-3 font-semibold text-stone-600 underline underline-offset-4 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-300">
+            Report
+          </button>
+        )}
       </div>
+      <ReportDialog person={person} open={reporting} onClose={() => setReporting(false)} />
       {kind && (
         <GestureDialog
           kind={kind}
