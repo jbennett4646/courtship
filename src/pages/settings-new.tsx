@@ -6,7 +6,7 @@ import { AccountActions } from '@/components/settings/AccountActions';
 import { ReviewLink } from '@/components/settings/ReviewLink';
 import { EmailChoices } from '@/components/settings/EmailChoices';
 import { FieldEditor } from '@/components/settings/FieldEditor';
-import { HideFounder } from '@/components/settings/HideFounder';
+import { FounderSettings } from '@/components/settings/FounderSettings';
 import { ProfileProgress } from '@/components/ProfileProgress';
 import { ProfilePreview } from '@/components/settings/ProfilePreview';
 import { toast } from '@/components/ui/use-toast';
@@ -225,7 +225,7 @@ export default function SettingsPage() {
             ))}
           </form>
 
-          {profile.founder && <HideFounder userId={saved.id} start={!!saved.hidden} />}
+          {profile.founder && <FounderSettings userId={saved.id} startHidden={!!saved.hidden} />}
           <EndCourtship />
           <EmailChoices userId={saved.id} />
           <ReviewLink />
