@@ -11,6 +11,7 @@ import { GoGear, GoSignOut } from "react-icons/go";
 import { GiCrownedHeart, GiNestedHearts, GiHeartKey, GiTiedScroll } from "react-icons/gi";
 import { cn } from '@/lib/utils';
 import { SealCount } from '@/components/WaxSeal';
+import { useShownPages } from '@/hooks/useShownPages';
 import { useTabCount } from '@/hooks/useTabCount';
 import { useCourtshipNews } from '@/hooks/useCourtship';
 import { useUnreadCounts } from '@/hooks/useUnreadCounts';
@@ -22,6 +23,7 @@ const Header = () => {
   const { total: unread } = useUnreadCounts(isLoggedIn);
   const news = useCourtshipNews(isLoggedIn);
   useTabCount(unread + news);
+  const giving = useShownPages().includes('give');
   const isJoinPage = router.pathname.startsWith('/join');
   const isAuthPage = router.pathname === '/auth';
 
@@ -106,6 +108,11 @@ const Header = () => {
             </>
           ) : (
             <>
+              {giving && !isAuthPage && (
+                <Link href="/give" aria-current={router.pathname === '/give' ? 'page' : undefined} className="inline-flex h-10 items-center rounded-md border border-rose-600 px-4 text-sm font-medium text-rose-700 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                  Give
+                </Link>
+              )}
               {!isAuthPage && (
                 <Button 
                   onClick={() => router.push("/auth")} 

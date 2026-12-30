@@ -122,6 +122,18 @@ At Courtingly, we reject the chaos of hookup culture and feminist distortions, o
     },
   },
   "family-gift": { name: "Help for new families", about: "The yearly gift", path: "/family-gift", owner: true, ...STORY },
+  give: {
+    name: "Giving page",
+    about: "Asks for gifts for new families",
+    path: "/give",
+    owner: true,
+    care: "This page makes promises about people's money. If you change where gifts go, make sure it stays true.",
+    groups: [{ fields: [
+      { key: "title", label: "Big heading", max: 60 },
+      { key: "lead", label: "Line under it", long: true, max: 400 },
+    ] }],
+    items: STORY.items,
+  },
   founder: { name: "My story", about: "Your founder page", path: "/founder", owner: true, ...STORY },
   privacy: {
     name: "Privacy policy",

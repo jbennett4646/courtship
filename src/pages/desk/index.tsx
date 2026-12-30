@@ -23,8 +23,8 @@ type Today = {
   signups: { id: string; email: string; created_at: string }[];
 };
 type Counts = [week: number, thisMonth: number, lastMonth: number, all: number];
-type Numbers = Record<"visits" | "joined" | "left" | "messages" | "interest" | "accepted" | "courtships" | "marriages" | "ledger", Counts> & { showing: Record<"knight" | "lady" | "patriarch", number> };
-type Settings = { hidden: boolean; founder: boolean; gift: boolean; joins: boolean; words: string; announce: boolean };
+type Numbers = Record<"visits" | "joined" | "left" | "messages" | "interest" | "accepted" | "courtships" | "marriages" | "ledger" | "gifts" | "given", Counts> & { showing: Record<"knight" | "lady" | "patriarch", number> };
+type Settings = { hidden: boolean; founder: boolean; gift: boolean; give: boolean; joins: boolean; words: string; announce: boolean };
 
 const day = (d: string) => new Date(d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: new Date(d).getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
 // "today at 8:37 AM", "yesterday at 9:10 PM", "December 3"
@@ -60,23 +60,24 @@ export default function OwnerDesk() {
       return setProblem(error.code === "42501" ? "private" : "failed");
     }
     setToday(data as Today);
-    const [counts, everyone, mine, founder, gift, site] = await Promise.all([
+    const [counts, everyone, mine, founder, gift, give, site] = await Promise.all([
       supabase.rpc("admin_numbers"),
       supabase.rpc("admin_people"),
       supabase.from("profiles").select("first_name, hidden").eq("id", session.user.id).maybeSingle(),
       supabase.rpc("owner_page", { page: "founder" }),
       supabase.rpc("owner_page", { page: "family-gift" }),
+      supabase.rpc("owner_page", { page: "give" }),
       supabase.rpc("admin_settings"),
     ]);
-    if (counts.error || everyone.error || mine.error || founder.error || gift.error || site.error) {
-      console.error("Couldn't load the desk:", counts.error ?? everyone.error ?? mine.error ?? founder.error ?? gift.error ?? site.error);
+    if (counts.error || everyone.error || mine.error || founder.error || gift.error || give.error || site.error) {
+      console.error("Couldn't load the desk:", counts.error ?? everyone.error ?? mine.error ?? founder.error ?? gift.error ?? give.error ?? site.error);
       return setProblem("failed");
     }
     setNumbers(counts.data as Numbers);
     setPeople(everyone.data as Person[]);
     setMe({ id: session.user.id, name: mine.data?.first_name ?? "" });
     const s = site.data as any;
-    setSettings({ hidden: !!mine.data?.hidden, founder: !!(founder.data as any)?.shown, gift: !!(gift.data as any)?.shown, joins: s.joins_open, words: s.announcement, announce: s.announcement_on });
+    setSettings({ hidden: !!mine.data?.hidden, founder: !!(founder.data as any)?.shown, gift: !!(gift.data as any)?.shown, give: !!(give.data as any)?.shown, joins: s.joins_open, words: s.announcement, announce: s.announcement_on });
   }, []);
   useEffect(() => {
     load();
@@ -186,6 +187,8 @@ function TodayTab({ today, numbers, ask, act, askDelete }: { today: Today; numbe
         ["Courtships", numbers.courtships],
         ["Marriages", numbers.marriages],
         ["In the Ledger", numbers.ledger],
+        ["Gifts", numbers.gifts],
+        ["Amount given", numbers.given],
       ]
     : [];
   const showing = numbers?.showing;
@@ -209,7 +212,7 @@ function TodayTab({ today, numbers, ask, act, askDelete }: { today: Today; numbe
                 <tr className="text-right text-stone-600">
                   <th className="p-0"><span className="sr-only">What</span></th>
                   {["Last 7 days", "This month", "Last month", "In all"].map((name) => (
-                    <th key={name} scope="col" className="w-[54px] px-1 pb-1 pt-3.5 align-bottom text-sm font-semibold leading-tight last:pr-4 last:w-[66px] sm:w-20 sm:text-base sm:last:w-[92px]">{name}</th>
+                    <th key={name} scope="col" className="w-[50px] px-1 pb-1 pt-3.5 align-bottom text-sm font-semibold leading-tight last:pr-3 last:w-[62px] sm:last:pr-4 sm:w-20 sm:text-base sm:last:w-[92px]">{name}</th>
                   ))}
                 </tr>
               </thead>
@@ -218,7 +221,7 @@ function TodayTab({ today, numbers, ask, act, askDelete }: { today: Today; numbe
                   <tr key={name} className="border-t border-stone-200 first:border-0">
                     <th scope="row" className="py-2.5 pl-4 text-left font-medium leading-snug">{name}</th>
                     {counts.map((n, i) => (
-                      <td key={i} className={cn("px-1 text-right text-lg font-bold tabular-nums last:pr-4 sm:text-2xl", i === 0 && "text-rose-800")}>{n.toLocaleString("en-US")}</td>
+                      <td key={i} className={cn("px-1 text-right text-base font-bold tabular-nums last:pr-3 sm:text-2xl sm:last:pr-4", i === 0 && "text-rose-800")}>{name === "Amount given" ? `$${Math.round(n / 100).toLocaleString("en-US")}` : n.toLocaleString("en-US")}</td>
                     ))}
                   </tr>
                 ))}
@@ -237,7 +240,7 @@ function TodayTab({ today, numbers, ask, act, askDelete }: { today: Today; numbe
 }
 
 function WordsTab({ settings }: { settings: Settings | null }) {
-  const off = (key: string) => settings && ((key === "founder" && !settings.founder) || (key === "family-gift" && !settings.gift));
+  const off = (key: string) => settings && ((key === "founder" && !settings.founder) || (key === "family-gift" && !settings.gift) || (key === "give" && !settings.give));
   return (
     <>
       <H2>Pages you can edit</H2>
@@ -347,6 +350,7 @@ function SwitchesTab({ me, start, onSaved }: { me: string; start: Settings; onSa
         {row("Hide me", s.hidden ? "Members can't see you on Courtingly." : "Members can see you at the top of Browse.", s.hidden, () => save({ ...s, hidden: !s.hidden }, () => supabase.from("profiles").update({ hidden: !s.hidden }).eq("id", me).select("id").single()))}
         {row("Show my founder page", s.founder ? "Anyone can open it. There's a link at the bottom of the site." : "Only you can open it.", s.founder, () => save({ ...s, founder: !s.founder }, () => supabase.rpc("show_page", { page: "founder", show: !s.founder })))}
         {row("Show Help for new families", s.gift ? "Anyone can open it. The Marriage Ledger links to it." : "Only you can open it, and couples aren't asked about the gift.", s.gift, () => save({ ...s, gift: !s.gift }, () => supabase.rpc("show_page", { page: "family-gift", show: !s.gift })))}
+        {row("Show the giving page", s.give ? "Anyone can open it and give. There's a button at the top of the site for visitors, and a link at the bottom." : "Only you can open it. Nobody is asked to give.", s.give, () => save({ ...s, give: !s.give }, () => supabase.rpc("show_page", { page: "give", show: !s.give })))}
         {row("Let new people join", s.joins ? "Anyone can sign up." : "Nobody new can sign up. Members can still sign in.", s.joins, () => site({ ...s, joins: !s.joins }))}
         <div>
           {row("Show an announcement", s.announce ? "It's at the top of every page." : "A line at the top of every page.", s.announce, () => site({ ...s, announce: !s.announce }))}
