@@ -79,9 +79,6 @@ export default function MarriageLedger() {
             >
               Light your pane
             </Link>
-            <p className="mt-3 text-lg">
-              Or write to <span className="whitespace-nowrap">josh@joshwbennett.com</span>
-            </p>
             {gift && (
               <section className="mx-auto mt-8 max-w-[27em] rounded-2xl border-2 border-[#ffd166] px-6 py-5 lg:mx-0">
                 {!gift.shown && <p className="mb-2 text-lg font-bold text-[#ffd166]">Draft. Only you can see this box.</p>}

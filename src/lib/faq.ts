@@ -139,7 +139,7 @@ export const FAQ: { question: string; answer: Answer[] }[] = [
   {
     question: "Can I share my courtship or marriage story?",
     answer: [
-      { text: "Absolutely! We love celebrating Christian marriages! Sign in, open the Marriage Ledger and choose Light your pane. Tell us your names, when you married and your story, and add a wedding photo if you like. We read each one before it appears, and we'll email you when yours does." },
+      { text: "Absolutely! We love celebrating Christian marriages! Sign in, open the Marriage Ledger and choose Light your pane. Tell us your first names, when you married and your story, and add a wedding photo if you like. We read each one before it appears, and we'll email you when yours does." },
     ],
   },
   {

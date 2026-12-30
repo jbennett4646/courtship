@@ -84,9 +84,9 @@ function Pane({ id, x, y, couple, next }: { id: string; x: number; y: number; co
       />
       <path d={paper} fill={couple ? "#fff6e0" : "#2e1a26"} stroke={LEAD} strokeWidth="4.5" />
       {couple && (
-        <g fill="#2a1016" fontSize={nameSize(`${couple.husband} & ${couple.wife}`, couple.last_name)} {...gothic}>
-          <text x={middle} y={scroll + 29}>{couple.husband} &amp; {couple.wife}</text>
-          <text x={middle} y={scroll + 58}>{couple.last_name}</text>
+        <g fill="#2a1016" fontSize={nameSize(couple.husband, `& ${couple.wife}`)} {...gothic}>
+          <text x={middle} y={scroll + 29}>{couple.husband}</text>
+          <text x={middle} y={scroll + 58}>&amp; {couple.wife}</text>
         </g>
       )}
       {next && (
