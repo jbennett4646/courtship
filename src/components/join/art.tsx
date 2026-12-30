@@ -58,7 +58,7 @@ const PARTING = "M100 44c26 0 40 17 36 50-14-7-30-20-36-40Z";
 
 // Her skin stays the color of paper, so she doesn't suggest any one race.
 export const LadyPortrait = ({ className, hairColor, eyeColor }: { className?: string; hairColor: string; eyeColor: string }) => (
-  <svg viewBox="22 28 156 176" className={className} role="img" aria-label="A lady with your hair and eye color">
+  <svg viewBox="22 28 156 176" preserveAspectRatio="xMidYMax slice" className={className} role="img" aria-label="A lady with your hair and eye color">
     <path d={WAVES} fill={hairColor} />
     <path d={WAVES} fill="#1c0a10" opacity=".17" />
     <path d="M87 136c0 10-2 13-8 15 8 14 34 14 42 0-6-2-8-5-8-15Z" fill="#fffaf7" />
