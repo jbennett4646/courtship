@@ -3,10 +3,9 @@ import { useRouter } from 'next/router';
 import Header from '@/components/Header';
 import { EndCourtship } from '@/components/courtship/EndCourtship';
 import { AccountActions } from '@/components/settings/AccountActions';
-import { ReviewLink } from '@/components/settings/ReviewLink';
+import { DeskLink } from '@/components/desk/DeskLink';
 import { EmailChoices } from '@/components/settings/EmailChoices';
 import { FieldEditor } from '@/components/settings/FieldEditor';
-import { FounderSettings } from '@/components/settings/FounderSettings';
 import { ProfileProgress } from '@/components/ProfileProgress';
 import { ProfilePreview } from '@/components/settings/ProfilePreview';
 import { UnsavedChanges } from '@/components/settings/UnsavedChanges';
@@ -212,6 +211,7 @@ export default function SettingsPage() {
         </div>
 
         <div className="mt-6 min-w-0 flex-1 lg:mt-0">
+          <DeskLink />
           <h1 className="text-3xl font-bold tracking-tight">Edit your profile</h1>
           {!profile.founder && (
             <div className="mt-3 empty:hidden">
@@ -247,10 +247,8 @@ export default function SettingsPage() {
             ))}
           </form>
 
-          {profile.founder && <FounderSettings userId={saved.id} startHidden={!!saved.hidden} />}
           <EndCourtship />
           <EmailChoices userId={saved.id} />
-          <ReviewLink />
           <AccountActions email={email} />
         </div>
       </main>

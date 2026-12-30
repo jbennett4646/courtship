@@ -6,9 +6,14 @@ import { LedgerWindow } from "@/components/LedgerWindow";
 import { Fonts } from "@/components/join/shared";
 import { SAMPLES, coupleName, type Couple } from "@/lib/couples";
 import type { OwnerPageContent } from "@/lib/ownerPages";
+import { wordsOf, type Words } from "@/lib/pageWords";
+import { wordsFor } from "@/lib/server/words";
 import { supabase } from "@/lib/supabase";
 
-export default function MarriageLedger() {
+export const getStaticProps = wordsFor("ledger");
+
+export default function MarriageLedger({ saved }: { saved?: Words | null }) {
+  const w = wordsOf("ledger", saved).fields;
   const [couples, setCouples] = useState<Couple[]>([]);
   const [chosen, setChosen] = useState(-1);
   const story = useRef<HTMLDivElement>(null);
@@ -57,9 +62,9 @@ export default function MarriageLedger() {
       <main className="flex-1 bg-[#24101a] font-alegreya text-[#ffe9ec]">
         <div className="mx-auto grid max-w-[1120px] gap-x-20 px-5 py-9 sm:px-8 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] lg:grid-rows-[1fr_auto_1fr] lg:py-12">
           <div className="text-center lg:col-start-2 lg:self-end lg:text-left">
-            <h1 className="text-[52px] font-medium leading-none text-[#ffd166] [font-family:'Grenze_Gotisch',Georgia,serif] lg:text-[68px]">Marriage Ledger</h1>
+            <h1 className="text-[52px] font-medium leading-none text-[#ffd166] [font-family:'Grenze_Gotisch',Georgia,serif] lg:text-[68px]">{w.heading}</h1>
             <p className="mx-auto mt-4 max-w-[24em] text-[22px] font-medium leading-snug lg:mx-0 lg:mt-5 lg:text-[26px]">
-              Every couple who meets here and marries lights a pane in the window.
+              {w.line}
             </p>
           </div>
 
@@ -69,15 +74,13 @@ export default function MarriageLedger() {
 
           <div className="mt-8 text-center lg:col-start-2 lg:mt-4 lg:text-left">
             <p className="mx-auto max-w-[27em] text-xl leading-normal lg:mx-0">
-              {couples.length > 0
-                ? "Tap a lit pane to read their story. If you met your husband or wife on Courtingly, we would love to add yours."
-                : "Did you meet your husband or wife on Courtingly? Be the first to light a pane, and tell others how God brought you together."}
+              {couples.length > 0 ? w.invite : w.first}
             </p>
             <Link
               href="/marriage-ledger/share"
               className="mt-6 inline-flex min-h-[56px] items-center justify-center rounded-xl bg-[#ffd166] px-8 text-[21px] font-bold text-[#2a1016] hover:bg-[#ffdc8a] focus:outline-none focus-visible:ring-4 focus-visible:ring-white"
             >
-              Light your pane
+              {w.button}
             </Link>
             {gift && (
               <section className="mx-auto mt-8 max-w-[27em] rounded-2xl border-2 border-[#ffd166] px-6 py-5 lg:mx-0">

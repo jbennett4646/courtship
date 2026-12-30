@@ -25,6 +25,12 @@ export default function AuthPage() {
     if (router.query.tab === 'register') setTab('register')
   }, [router.query.tab])
 
+  // The owner can stop new sign-ups for a while.
+  const [closed, setClosed] = useState(false)
+  useEffect(() => {
+    supabase.rpc('site_settings').then(({ data }) => setClosed((data as any)?.joins_open === false))
+  }, [])
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>, isLogin: boolean) => {
     e.preventDefault()
     setIsLoading(true)
@@ -127,6 +133,17 @@ export default function AuthPage() {
   }
 
   const joining = tab === 'register'
+  if (joining && closed) {
+    return (
+      <SealedLetter
+        title="The gates are closed"
+        lead="Courtingly isn't taking new members right now. Please come back soon."
+        flap={<>Already a member?<button type="button" onClick={() => switchTo('login')} className={flapLink}>Sign in</button></>}
+      >
+        <p className="text-lg leading-snug">Questions? Write to <a href="mailto:josh@joshwbennett.com" className="break-words font-bold text-rose-800 underline underline-offset-4">josh@joshwbennett.com</a>.</p>
+      </SealedLetter>
+    )
+  }
   return (
     <SealedLetter
       title={joining ? 'You are invited' : 'Welcome back'}

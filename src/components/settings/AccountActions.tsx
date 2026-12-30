@@ -7,6 +7,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { authMessage, changeEmail, sendPasswordReset } from "@/lib/auth";
+import { deleteAccount } from "@/lib/deleteAccount";
 import { supabase } from "@/lib/supabase";
 import { setLeaveCheck } from "@/lib/unsaved";
 import { cn } from "@/lib/utils";
@@ -34,15 +35,8 @@ export function AccountActions({ email }: { email: string }) {
     setOpen(true);
   };
 
-  const deleteAccount = async (): Promise<string | null> => {
-    const { data: { session } } = await supabase.auth.getSession();
-    const response = session
-      ? await fetch("/api/delete-profile", {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${session.access_token}` },
-        })
-      : null;
-    if (!response?.ok) return "Your profile couldn't be deleted. Please try again.";
+  const leave = async (): Promise<string | null> => {
+    if (!(await deleteAccount())) return "Your profile couldn't be deleted. Please try again.";
     await supabase.auth.signOut();
     setLeaveCheck(null); // nothing left to save
     router.push("/");
@@ -56,7 +50,7 @@ export function AccountActions({ email }: { email: string }) {
     setError(null);
     try {
       if (action === "delete") {
-        const problem = await deleteAccount();
+        const problem = await leave();
         if (problem) setError(problem);
         else setOpen(false);
       } else {
