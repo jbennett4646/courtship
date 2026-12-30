@@ -51,20 +51,45 @@ export const KnightPortrait = ({ className, hairColor, eyeColor }: { className?:
   </svg>
 );
 
+// Flowers in her crown: left to right, their place, color and size.
+const FLOWERS: [number, number, string, number][] = [[66, 69, "#fff", 0.85], [82, 58, "#f43f5e", 1], [100, 54, "#fff", 1.15], [118, 58, "#f43f5e", 1], [134, 69, "#fff", 0.85]];
+const WAVES = "M100 36C68 36 54 58 58 88c2 16-10 20-8 36 2 12-8 18-4 32 8 14 28 10 34-4h40c6 14 26 18 34 4 4-14-6-20-4-32 2-16-10-20-8-36 4-30-10-52-42-52Z";
+const PARTING = "M100 44c26 0 40 17 36 50-14-7-30-20-36-40Z";
+
+// Her skin stays the color of paper, so she doesn't suggest any one race.
 export const LadyPortrait = ({ className, hairColor, eyeColor }: { className?: string; hairColor: string; eyeColor: string }) => (
-  <svg viewBox="22 28 156 172" className={className} role="img" aria-label="A lady with your hair and eye color">
-    <path d="M58 88C54 40 146 40 142 88C146 124 152 150 146 172H54C48 150 54 124 58 88Z" fill={hairColor} />
-    <path d="M86 126H114V154C110 166 90 166 86 154Z" fill="#fde2e6" />
-    <path d="M22 200C26 166 62 158 82 152C88 164 112 164 118 152C138 158 174 166 178 200Z" fill="#be123c" />
-    <path d="M66 88C66 62 82 54 100 54C118 54 134 62 134 88C134 118 116 138 100 138C84 138 66 118 66 88Z" fill="#fffaf7" />
-    <ellipse cx="86" cy="95" rx="5.500" ry="6" fill={eyeColor} />
-    <ellipse cx="114" cy="95" rx="5.500" ry="6" fill={eyeColor} />
-    <circle cx="86" cy="95" r="2.400" fill="#1c1917" />
-    <circle cx="114" cy="95" r="2.400" fill="#1c1917" />
-    <path d="M78 84Q86 79 93 84M107 84Q114 79 122 84" stroke="#4c0519" strokeWidth="2.200" fill="none" strokeLinecap="round" />
-    <path d="M100 98Q97 107 101 108" stroke="#e8b4bc" strokeWidth="2.400" fill="none" strokeLinecap="round" />
-    <path d="M91 118Q100 125 109 118" stroke="#be123c" strokeWidth="3" fill="none" strokeLinecap="round" />
-    <path d="M66 92C64 62 84 52 104 54C122 54 136 66 134 92C128 78 118 70 108 66C96 78 76 80 66 92Z" fill={hairColor} />
+  <svg viewBox="22 28 156 176" preserveAspectRatio="xMidYMax slice" className={className} role="img" aria-label="A lady with your hair and eye color">
+    <path d={WAVES} fill={hairColor} />
+    <path d={WAVES} fill="#1c0a10" opacity=".17" />
+    <path d="M87 136c0 10-2 13-8 15 8 14 34 14 42 0-6-2-8-5-8-15Z" fill="#fffaf7" />
+    <path d="M87 120h26v28c-4 10-22 10-26 0Z" fill="#fde2e6" />
+    <path d="M22 204c3-36 34-46 58-53 6 12 34 12 40 0 24 7 55 17 58 53Z" fill="#be123c" />
+    <path d="M100 160c8 0 16-3 20-9 24 7 55 17 58 53h-78Z" fill="#9f1239" />
+    <path d="M79 151c6 13 36 13 42 0l7 2.500c-7 20-49 20-56 0Z" fill="#ffd9de" />
+    <path d="M69 86c0-25 13-36 31-36s31 11 31 36c0 30-17 49-31 49S69 116 69 86Z" fill="#fffaf7" />
+    {[86, 114].map((x) => (
+      <g key={x}>
+        <ellipse cx={x} cy="97" rx="4" ry="4.800" fill={eyeColor} />
+        <circle cx={x} cy="97" r="2.200" fill="#1c1917" />
+        <circle cx={x + 1.3} cy="95.200" r="1.100" fill="#fff" />
+      </g>
+    ))}
+    <path d="M79 95q6-7 13-1M121 95q-6-7-13-1" fill="none" stroke="#4c0519" strokeWidth="2.400" strokeLinecap="round" />
+    <path d="M80 85q6-3 11-1M120 85q-6-3-11-1" fill="none" stroke="#4c0519" strokeWidth="1.800" strokeLinecap="round" opacity=".55" />
+    <path d="M100 100q-2.500 7 1 8" fill="none" stroke="#e8b4bc" strokeWidth="2.200" strokeLinecap="round" />
+    <path d="M92 117q8 6.500 16 0" fill="none" stroke="#be123c" strokeWidth="3" strokeLinecap="round" />
+    <g fill="#f58da0" opacity=".45"><circle cx="79" cy="108" r="5" /><circle cx="121" cy="108" r="5" /></g>
+    <path d="M100 44c-26 0-40 17-36 50 14-7 30-20 36-40Z" fill={hairColor} />
+    <path d={PARTING} fill={hairColor} />
+    <path d={PARTING} fill="#1c0a10" opacity=".1" />
+    <path d="M65 86c-6 18 2 24-6 38s4 22-4 38c12 4 20-4 20-14 0-14-4-16-2-30s-4-18-2-30ZM135 86c6 18-2 24 6 38s-4 22 4 38c-12 4-20-4-20-14 0-14 4-16 2-30s4-18 2-30Z" fill={hairColor} />
+    <path d="M63 72q37-34 74 0" fill="none" stroke="#15803d" strokeWidth="4.500" />
+    {FLOWERS.map(([x, y, color, size]) => (
+      <g key={x} transform={`translate(${x} ${y}) scale(${size})`}>
+        {[0, 72, 144, 216, 288].map((turn) => <circle key={turn} cy="-5" r="4.300" fill={color} transform={`rotate(${turn})`} />)}
+        <circle r="3" fill="#ffd166" />
+      </g>
+    ))}
   </svg>
 );
 
