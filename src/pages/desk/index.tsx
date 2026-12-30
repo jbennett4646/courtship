@@ -22,8 +22,8 @@ type Today = {
   reports: { id: string; reason: string; reported: any }[];
   signups: { id: string; email: string; created_at: string }[];
 };
-type Pair = [week: number, all: number];
-type Numbers = Record<"visits" | "joined" | "left" | "messages" | "interest" | "accepted" | "courtships" | "marriages", Pair> & { showing: Record<"knight" | "lady" | "patriarch", number> };
+type Counts = [week: number, thisMonth: number, lastMonth: number, all: number];
+type Numbers = Record<"visits" | "joined" | "left" | "messages" | "interest" | "accepted" | "courtships" | "marriages", Counts> & { showing: Record<"knight" | "lady" | "patriarch", number> };
 type Settings = { hidden: boolean; founder: boolean; gift: boolean; joins: boolean; words: string; announce: boolean };
 
 const day = (d: string) => new Date(d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: new Date(d).getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
@@ -175,22 +175,22 @@ function TodayTab({ today, numbers, ask, act, askDelete }: { today: Today; numbe
       ))
     ),
   ];
-  const rows: [string, Pair][] = numbers
+  const rows: [string, Counts][] = numbers
     ? [
         ["Visits", numbers.visits],
         ["New members", numbers.joined],
         ["Deleted their account", numbers.left],
-        ["Pledges, favors and requests", numbers.interest],
-        ["Accepted", numbers.accepted],
+        ["Interest sent", numbers.interest],
+        ["Interest accepted", numbers.accepted],
         ["Messages", numbers.messages],
         ["Courtships", numbers.courtships],
-        ["Marriages in the Ledger", numbers.marriages],
+        ["Marriages", numbers.marriages],
       ]
     : [];
   const showing = numbers?.showing;
   const some = (n: number, one: string, more: string) => `${n.toLocaleString("en-US")} ${n === 1 ? one : more}`;
   return (
-    <div className="gap-7 md:grid md:grid-cols-[3fr_2fr]">
+    <div className="gap-7 lg:grid lg:grid-cols-2">
       <div>
         <H2>Needs you</H2>
         {needs.length ? <ul className={CARD}>{needs}</ul> : <p className={cn(CARD, "p-4")}><span className="block text-[17px] font-bold">All caught up</span>Nothing is waiting for you.</p>}
@@ -199,7 +199,7 @@ function TodayTab({ today, numbers, ask, act, askDelete }: { today: Today; numbe
           <Link href="/ledger-requests" className="inline-flex min-h-[44px] items-center font-semibold text-rose-700 underline underline-offset-4">All Ledger requests</Link>
         </p>
       </div>
-      <div className="mt-6 md:mt-0">
+      <div className="mt-6 lg:mt-0">
         <H2>Your numbers</H2>
         {showing ? (
           <div className={CARD}>
@@ -207,16 +207,18 @@ function TodayTab({ today, numbers, ask, act, askDelete }: { today: Today; numbe
               <thead>
                 <tr className="text-right text-stone-600">
                   <th className="p-0"><span className="sr-only">What</span></th>
-                  <th scope="col" className="w-20 px-2 pb-1 pt-3.5 font-semibold leading-tight">Last 7 days</th>
-                  <th scope="col" className="w-20 pb-1 pl-2 pr-4 pt-3.5 align-bottom font-semibold leading-tight">In all</th>
+                  {["Last 7 days", "This month", "Last month", "In all"].map((name) => (
+                    <th key={name} scope="col" className="w-[54px] px-1 pb-1 pt-3.5 align-bottom text-sm font-semibold leading-tight last:pr-4 last:w-[66px] sm:w-20 sm:text-base sm:last:w-[92px]">{name}</th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
-                {rows.map(([name, [week, all]]) => (
+                {rows.map(([name, counts]) => (
                   <tr key={name} className="border-t border-stone-200 first:border-0">
                     <th scope="row" className="py-2.5 pl-4 text-left font-medium leading-snug">{name}</th>
-                    <td className="px-2 text-right text-2xl font-bold tabular-nums text-rose-800">{week.toLocaleString("en-US")}</td>
-                    <td className="pl-2 pr-4 text-right text-2xl font-bold tabular-nums">{all.toLocaleString("en-US")}</td>
+                    {counts.map((n, i) => (
+                      <td key={i} className={cn("px-1 text-right text-lg font-bold tabular-nums last:pr-4 sm:text-2xl", i === 0 && "text-rose-800")}>{n.toLocaleString("en-US")}</td>
+                    ))}
                   </tr>
                 ))}
               </tbody>
