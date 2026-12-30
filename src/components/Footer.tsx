@@ -1,20 +1,12 @@
-import { useEffect, useState } from 'react';
+import { Fragment } from 'react';
 import Link from 'next/link';
-import { PAGES_CHANGED } from '@/lib/ownerPages';
-import { supabase } from '@/lib/supabase';
+import { useShownPages } from '@/hooks/useShownPages';
 import { cn } from '@/lib/utils';
 
 const Footer = ({ compact = false }: { compact?: boolean }) => {
-  // The founder's page has a link only while he has it switched on.
-  const [founder, setFounder] = useState(false);
-  useEffect(() => {
-    const load = () => {
-      supabase.rpc('shown_pages').then(({ data }) => setFounder(Array.isArray(data) && data.includes('founder')));
-    };
-    load();
-    window.addEventListener(PAGES_CHANGED, load);
-    return () => window.removeEventListener(PAGES_CHANGED, load);
-  }, []);
+  // These have a link only while the owner has them switched on.
+  const shown = useShownPages();
+  const extra = [['give', 'Give'], ['founder', 'Our founder']].filter(([name]) => shown.includes(name));
 
   return (
     <footer className="w-full border-t mt-auto">
@@ -41,17 +33,17 @@ const Footer = ({ compact = false }: { compact?: boolean }) => {
             Marriage Ledger
           </Link>
           <span className="text-sm text-muted-foreground">•</span>
-          {founder && (
-            <>
+          {extra.map(([name, label]) => (
+            <Fragment key={name}>
               <Link
-                href="/founder"
+                href={`/${name}`}
                 className="text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
-                Our founder
+                {label}
               </Link>
               <span className="text-sm text-muted-foreground">•</span>
-            </>
-          )}
+            </Fragment>
+          ))}
           <span className="text-sm text-muted-foreground">© 2026 Courtingly</span>
         </div>
       </div>

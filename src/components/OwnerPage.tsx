@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import Header from "@/components/Header";
+import { useShownPages } from "@/hooks/useShownPages";
 import type { OwnerPageContent } from "@/lib/ownerPages";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,7 @@ const words = (text: string) =>
   );
 
 export function OwnerPage({ name }: { name: string }) {
+  const giving = useShownPages().includes("give") && name === "family-gift";
   const [page, setPage] = useState<OwnerPageContent | null | "failed">();
 
   useEffect(() => {
@@ -94,6 +96,7 @@ export function OwnerPage({ name }: { name: string }) {
               </div>
             </section>
           ))}
+          {giving && <Link href="/give" className="mt-8 inline-flex min-h-[54px] items-center justify-center rounded-xl bg-rose-700 px-8 text-[20px] font-bold text-white hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-300">Give to help a new family</Link>}
         </div>
       </main>
     </>
