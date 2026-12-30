@@ -21,8 +21,9 @@ type Today = {
   ledger: { id: string; husband: string; wife: string }[];
   reports: { id: string; reason: string; reported: any }[];
   signups: { id: string; email: string; created_at: string }[];
-  joined: number; interest: number; accepted: number; visible: number;
 };
+type Counts = [week: number, thisMonth: number, lastMonth: number, all: number];
+type Numbers = Record<"visits" | "joined" | "left" | "messages" | "interest" | "accepted" | "courtships" | "marriages", Counts> & { showing: Record<"knight" | "lady" | "patriarch", number> };
 type Settings = { hidden: boolean; founder: boolean; gift: boolean; joins: boolean; words: string; announce: boolean };
 
 const day = (d: string) => new Date(d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: new Date(d).getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
@@ -43,6 +44,7 @@ export default function OwnerDesk() {
   const tab: Tab = TABS.find((t) => t.key === router.query.tab)?.key ?? "today";
   const [me, setMe] = useState<{ id: string; name: string } | null>(null);
   const [today, setToday] = useState<Today | null>(null);
+  const [numbers, setNumbers] = useState<Numbers | null>(null);
   const [people, setPeople] = useState<Person[] | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [problem, setProblem] = useState<"private" | "failed" | null>(null);
@@ -58,17 +60,19 @@ export default function OwnerDesk() {
       return setProblem(error.code === "42501" ? "private" : "failed");
     }
     setToday(data as Today);
-    const [everyone, mine, founder, gift, site] = await Promise.all([
+    const [counts, everyone, mine, founder, gift, site] = await Promise.all([
+      supabase.rpc("admin_numbers"),
       supabase.rpc("admin_people"),
       supabase.from("profiles").select("first_name, hidden").eq("id", session.user.id).maybeSingle(),
       supabase.rpc("owner_page", { page: "founder" }),
       supabase.rpc("owner_page", { page: "family-gift" }),
       supabase.rpc("admin_settings"),
     ]);
-    if (everyone.error || mine.error || founder.error || gift.error || site.error) {
-      console.error("Couldn't load the desk:", everyone.error ?? mine.error ?? founder.error ?? gift.error ?? site.error);
+    if (counts.error || everyone.error || mine.error || founder.error || gift.error || site.error) {
+      console.error("Couldn't load the desk:", counts.error ?? everyone.error ?? mine.error ?? founder.error ?? gift.error ?? site.error);
       return setProblem("failed");
     }
+    setNumbers(counts.data as Numbers);
     setPeople(everyone.data as Person[]);
     setMe({ id: session.user.id, name: mine.data?.first_name ?? "" });
     const s = site.data as any;
@@ -120,7 +124,7 @@ export default function OwnerDesk() {
       {tab === "words" ? (
         <WordsTab settings={settings} />
       ) : tab === "today" && today ? (
-        <TodayTab today={today} busy={busy} ask={setQuestion} act={act} askDelete={askDelete} />
+        <TodayTab today={today} numbers={numbers} ask={setQuestion} act={act} askDelete={askDelete} />
       ) : tab === "today" || !people || !settings || !me ? (
         <p className="py-14 text-center text-stone-600">Loading...</p>
       ) : tab === "people" ? (
@@ -137,7 +141,7 @@ type Act = (run: () => PromiseLike<{ error: any }>, done: string) => Promise<boo
 type Ask = (q: Question) => void;
 type AskDelete = (id: string, who: string, spam?: boolean) => void;
 
-function TodayTab({ today, ask, act, askDelete }: { today: Today; busy: boolean; ask: Ask; act: Act; askDelete: AskDelete }) {
+function TodayTab({ today, numbers, ask, act, askDelete }: { today: Today; numbers: Numbers | null; ask: Ask; act: Act; askDelete: AskDelete }) {
   const item = (key: string, title: string, text: string, buttons: React.ReactNode) => (
     <li key={key} className="border-t border-stone-200 p-4 first:border-0">
       <p className="text-[17px] font-bold leading-snug">{title}</p>
@@ -171,9 +175,22 @@ function TodayTab({ today, ask, act, askDelete }: { today: Today; busy: boolean;
       ))
     ),
   ];
-  const week: [number, string][] = [[today.joined, "joined"], [today.interest, "showed interest"], [today.accepted, "said yes"], [today.visible, "profiles showing now"]];
+  const rows: [string, Counts][] = numbers
+    ? [
+        ["Visits", numbers.visits],
+        ["New members", numbers.joined],
+        ["Deleted their account", numbers.left],
+        ["Interest sent", numbers.interest],
+        ["Interest accepted", numbers.accepted],
+        ["Messages", numbers.messages],
+        ["Courtships", numbers.courtships],
+        ["Marriages", numbers.marriages],
+      ]
+    : [];
+  const showing = numbers?.showing;
+  const some = (n: number, one: string, more: string) => `${n.toLocaleString("en-US")} ${n === 1 ? one : more}`;
   return (
-    <div className="gap-7 md:grid md:grid-cols-[3fr_2fr]">
+    <div className="gap-7 lg:grid lg:grid-cols-2">
       <div>
         <H2>Needs you</H2>
         {needs.length ? <ul className={CARD}>{needs}</ul> : <p className={cn(CARD, "p-4")}><span className="block text-[17px] font-bold">All caught up</span>Nothing is waiting for you.</p>}
@@ -182,16 +199,37 @@ function TodayTab({ today, ask, act, askDelete }: { today: Today; busy: boolean;
           <Link href="/ledger-requests" className="inline-flex min-h-[44px] items-center font-semibold text-rose-700 underline underline-offset-4">All Ledger requests</Link>
         </p>
       </div>
-      <div className="mt-6 md:mt-0">
-        <H2>This week</H2>
-        <dl className={cn(CARD, "grid grid-cols-2")}>
-          {week.map(([n, name], i) => (
-            <div key={name} className={cn("flex flex-col-reverse justify-end p-4", i % 2 === 0 && "border-r border-stone-200", i > 1 && "border-t border-stone-200")}>
-              <dt>{name}</dt>
-              <dd className="text-[34px] font-bold leading-tight tracking-tight text-rose-800">{n}</dd>
-            </div>
-          ))}
-        </dl>
+      <div className="mt-6 lg:mt-0">
+        <H2>Your numbers</H2>
+        {showing ? (
+          <div className={CARD}>
+            <table className="w-full">
+              <thead>
+                <tr className="text-right text-stone-600">
+                  <th className="p-0"><span className="sr-only">What</span></th>
+                  {["Last 7 days", "This month", "Last month", "In all"].map((name) => (
+                    <th key={name} scope="col" className="w-[54px] px-1 pb-1 pt-3.5 align-bottom text-sm font-semibold leading-tight last:pr-4 last:w-[66px] sm:w-20 sm:text-base sm:last:w-[92px]">{name}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(([name, counts]) => (
+                  <tr key={name} className="border-t border-stone-200 first:border-0">
+                    <th scope="row" className="py-2.5 pl-4 text-left font-medium leading-snug">{name}</th>
+                    {counts.map((n, i) => (
+                      <td key={i} className={cn("px-1 text-right text-lg font-bold tabular-nums last:pr-4 sm:text-2xl", i === 0 && "text-rose-800")}>{n.toLocaleString("en-US")}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="border-t border-stone-200 px-4 py-3.5">
+              <span className="font-semibold">Profiles showing now:</span> {some(showing.knight, "knight", "knights")}, {some(showing.lady, "lady", "ladies")}, {some(showing.patriarch, "patriarch", "patriarchs")}
+            </p>
+          </div>
+        ) : (
+          <p className="text-stone-600">Loading...</p>
+        )}
       </div>
     </div>
   );

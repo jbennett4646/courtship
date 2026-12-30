@@ -62,6 +62,11 @@ Deno.serve(async (req) => {
     if (profileError) throw profileError;
     const { error: authError } = await admin.auth.admin.deleteUser(id);
     if (authError) throw authError;
+    if (id === user.id) {
+      // Counted for the owner's desk, without saying who. They're gone either way.
+      const { error } = await admin.from("departures").insert({});
+      if (error) console.error("Departure not counted:", error);
+    }
     return reply(200, { ok: true });
   } catch (error) {
     console.error("Delete account error:", error);

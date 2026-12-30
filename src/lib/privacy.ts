@@ -7,7 +7,7 @@ export const PRIVACY = {
   sections: [
     {
       heading: "Information We Collect",
-      text: "We collect the information you provide when you create an account, such as your name, email, and profile details. Additionally, we may collect usage data to improve the platform and enhance matchmaking. We also store what you do on Courtingly, such as your messages, pledges, favors, keepsakes and courtships.",
+      text: "We collect the information you provide when you create an account, such as your name, email, and profile details. Additionally, we may collect usage data to improve the platform and enhance matchmaking. We also store what you do on Courtingly, such as your messages, pledges, favors, keepsakes and courtships. We count how many people visit each day, and how many delete their account, but not who they were.",
     },
     {
       heading: "How We Use Your Information",

@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster"
 import { Announcement } from "@/components/Announcement"
 import { Arrivals } from "@/components/Arrivals"
 import { StandingNotice } from "@/components/StandingNotice"
+import { Visit } from "@/components/Visit"
 import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import Footer from '@/components/Footer';
@@ -42,6 +43,7 @@ export default function App({ Component, pageProps, router }: AppProps) {
         <Arrivals />
         <StandingNotice />
         <Announcement />
+        <Visit />
       </div>
     </>
   )
