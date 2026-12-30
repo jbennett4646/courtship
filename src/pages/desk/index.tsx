@@ -23,7 +23,7 @@ type Today = {
   signups: { id: string; email: string; created_at: string }[];
 };
 type Counts = [week: number, thisMonth: number, lastMonth: number, all: number];
-type Numbers = Record<"visits" | "joined" | "left" | "messages" | "interest" | "accepted" | "courtships" | "marriages", Counts> & { showing: Record<"knight" | "lady" | "patriarch", number> };
+type Numbers = Record<"visits" | "joined" | "left" | "messages" | "interest" | "accepted" | "courtships" | "marriages" | "ledger", Counts> & { showing: Record<"knight" | "lady" | "patriarch", number> };
 type Settings = { hidden: boolean; founder: boolean; gift: boolean; joins: boolean; words: string; announce: boolean };
 
 const day = (d: string) => new Date(d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: new Date(d).getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
@@ -185,6 +185,7 @@ function TodayTab({ today, numbers, ask, act, askDelete }: { today: Today; numbe
         ["Messages", numbers.messages],
         ["Courtships", numbers.courtships],
         ["Marriages", numbers.marriages],
+        ["In the Ledger", numbers.ledger],
       ]
     : [];
   const showing = numbers?.showing;
