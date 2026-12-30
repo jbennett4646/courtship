@@ -8,10 +8,12 @@ const box =
 export function FieldEditor({
   field,
   value,
+  unanswered,
   onChange,
 }: {
   field: SettingsField;
   value: any;
+  unanswered?: boolean;
   onChange: (value: any) => void;
 }) {
   const id = `field-${field.key}`;
@@ -62,6 +64,7 @@ export function FieldEditor({
     <div className={field.kind === "long" ? "sm:col-span-2" : undefined}>
       <label htmlFor={id} className="mb-2 block font-semibold">
         {field.label}
+        {unanswered && <span className="ml-2 text-sm font-semibold text-rose-700">Not answered</span>}
       </label>
       {field.kind === "long" ? (
         <textarea

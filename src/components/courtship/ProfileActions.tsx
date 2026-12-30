@@ -26,7 +26,7 @@ export function ProfileActions({ person, courtship }: { person: any; courtship: 
   );
   if (!data) return null;
 
-  const kind = kindFor(data.myType, person.type);
+  const kind = data.founder ? null : kindFor(data.myType, person.type);
   const mine = data.gestures.find((g) => g.sender_id === data.me && g.recipient_id === person.id);
   const theirs = data.gestures.find((g) => g.sender_id === person.id && g.recipient_id === data.me);
   const waiting = data.gestures.filter((g) => g.sender_id === data.me && g.status === "waiting").length;
@@ -66,6 +66,12 @@ export function ProfileActions({ person, courtship }: { person: any; courtship: 
     if (mine?.status === "declined") return <p className="text-stone-700">{who} has kindly declined.</p>;
     if (!kind) return null;
     if (partnerId) return <p className="text-stone-700">You are in a courtship, so you can&apos;t send a new {nounFor(kind)}.</p>;
+    if (!data.complete)
+      return (
+        <p className="text-stone-700">
+          <Link href="/settings" className="font-semibold text-rose-700 underline underline-offset-4">Finish your profile</Link> to send {who} your {nounFor(kind)}.
+        </p>
+      );
     if (waiting >= MOST_WAITING)
       return (
         <p className="text-stone-700">

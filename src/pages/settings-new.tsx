@@ -6,10 +6,11 @@ import { AccountActions } from '@/components/settings/AccountActions';
 import { ReviewLink } from '@/components/settings/ReviewLink';
 import { EmailChoices } from '@/components/settings/EmailChoices';
 import { FieldEditor } from '@/components/settings/FieldEditor';
+import { ProfileProgress } from '@/components/ProfileProgress';
 import { ProfilePreview } from '@/components/settings/ProfilePreview';
 import { toast } from '@/components/ui/use-toast';
 import { ageProblem, careerPreference, cleanProfile, countProblem } from '@/lib/profileRules';
-import { sectionsForProfile } from '@/lib/settingsFields';
+import { isBlank, sectionsFor } from '@/lib/settingsFields';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
 
@@ -62,6 +63,8 @@ export default function SettingsPage() {
       setEmail(session.user.email ?? '');
       setSaved(start);
       setProfile(start);
+      // Open on the first part that still needs answers.
+      setSectionId(data.founder ? '' : sectionsFor(start).find((s) => s.fields.some((f) => isBlank(start[f.key])))?.id ?? '');
 
       const link = new URLSearchParams(linkResult.slice(1));
       linkResult = '';
@@ -118,12 +121,9 @@ export default function SettingsPage() {
     );
   }
 
-  const sections = sectionsForProfile(profile.type);
+  const sections = sectionsFor(profile);
   const section = sections.find((s) => s.id === sectionId) ?? sections[0];
-  const blank = sections.flatMap((s) => s.fields).filter((f) => {
-    const v = profile[f.key];
-    return v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0);
-  }).length;
+  const blanksIn = (id: string) => (profile.founder ? 0 : sections.find((s) => s.id === id)?.fields.filter((f) => isBlank(profile[f.key])).length ?? 0);
   const showSectionWith = (key: string) =>
     setSectionId(sections.find((s) => s.fields.some((f) => f.key === key))?.id ?? '');
 
@@ -132,7 +132,7 @@ export default function SettingsPage() {
     if (!dirty || saving) return;
 
     const noName = !profile.first_name?.trim() || !profile.last_name?.trim();
-    const badAge = ageProblem(profile.age);
+    const badAge = profile.founder ? null : ageProblem(profile.age);
     const badCount = countProblem(profile);
     if (noName || badAge || badCount) {
       showSectionWith(noName ? 'first_name' : badAge ? 'age' : 'brothers_count');
@@ -149,15 +149,23 @@ export default function SettingsPage() {
     try {
       // Send only what changed, so nothing else can be overwritten.
       const updates = cleanProfile(Object.fromEntries(changed.map((key) => [key, edited[key]])));
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('profiles')
         .update(updates)
         .eq('id', saved.id)
-        .select('id')
+        .select('complete')
         .single();
       if (error) throw error;
-      setSaved(edited);
-      toast({ title: 'Saved', description: 'Your profile is up to date.' });
+      const complete = !!data?.complete;
+      setSaved({ ...edited, complete });
+      setProfile((p: any) => ({ ...p, complete })); // keeps anything typed meanwhile
+      if (profile.founder || saved.complete === complete) {
+        toast({ title: 'Saved', description: 'Your profile is up to date.' });
+      } else if (complete) {
+        toast({ title: 'Your profile is complete', description: 'Others can see you now, and you can show interest in them.' });
+      } else {
+        toast({ title: 'Saved', description: 'Your profile is hidden until every question is answered.' });
+      }
     } catch (error) {
       console.error('Error updating profile:', error);
       toast({
@@ -182,10 +190,10 @@ export default function SettingsPage() {
 
         <div className="mt-6 min-w-0 flex-1 lg:mt-0">
           <h1 className="text-3xl font-bold tracking-tight">Edit your profile</h1>
-          {blank > 0 && (
-            <p className="mt-1.5 text-stone-700">
-              {blank === 1 ? '1 question left to answer.' : `${blank} questions left to answer.`} The more you add, the easier you are to find.
-            </p>
+          {!profile.founder && (
+            <div className="mt-3 empty:hidden">
+              <ProfileProgress profile={profile} />
+            </div>
           )}
           <nav aria-label="Profile sections" className="-mx-4 mt-3 flex gap-5 overflow-x-auto border-b border-stone-300 px-4 lg:mx-0 lg:flex-wrap lg:gap-x-4 lg:gap-y-0 lg:px-0">
             {sections.map((s) => (
@@ -200,13 +208,19 @@ export default function SettingsPage() {
                 )}
               >
                 {s.name}
+                {blanksIn(s.id) > 0 && (
+                  <span className="relative ml-1.5 rounded-full bg-rose-100 px-2 py-0.5 text-sm font-semibold text-rose-800">
+                    {blanksIn(s.id)}
+                    <span className="sr-only"> left</span>
+                  </span>
+                )}
               </button>
             ))}
           </nav>
 
           <form id="profile-form" noValidate onSubmit={save} className="mt-6 grid items-start gap-5 sm:grid-cols-2">
             {section.fields.map((field) => (
-              <FieldEditor key={field.key} field={field} value={profile[field.key]} onChange={(value) => put(field.key, value)} />
+              <FieldEditor key={field.key} field={field} unanswered={!profile.founder && isBlank(profile[field.key])} value={profile[field.key]} onChange={(value) => put(field.key, value)} />
             ))}
           </form>
 

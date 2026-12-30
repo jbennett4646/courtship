@@ -3,6 +3,8 @@ import { useRouter } from "next/router";
 import Head from "next/head";
 import Header from "@/components/Header";
 import { ProfileView } from "@/components/ProfileView";
+import { FounderCard, FounderProfile } from "@/components/Founder";
+import { ProfileProgress } from "@/components/ProfileProgress";
 import { ProfileActions } from "@/components/courtship/ProfileActions";
 import { useCourtship } from "@/hooks/useCourtship";
 import { Fonts } from "@/components/join/shared";
@@ -145,6 +147,9 @@ export default function Profiles() {
       return profile.id === currentUserId;
     }
 
+    // The founder is shown on his own, and unfinished profiles not at all.
+    if (profile.founder || !profile.complete) return false;
+
     // People I've kept, as long as I'd see them when browsing.
     if (filter === 'keepsakes') {
       return kept.includes(profile.id) && (userType === 'knight') !== (profile.type === 'knight');
@@ -163,8 +168,10 @@ export default function Profiles() {
   const activeCount = items.filter(isItemSet).length;
   const hasNiceToHaves = items.some((i) => !i.must && isItemSet(i));
   const selectedIndex = ranked.findIndex((r) => r.profile.id === selectedId);
+  const me = profiles.find((p) => p.id === currentUserId);
+  const founder = profiles.find((p) => p.founder && p.id !== currentUserId);
   const ownProfile = filter === 'my-profile' ? visibleProfiles[0] : undefined;
-  const openProfile = ownProfile ?? ranked[selectedIndex]?.profile;
+  const openProfile = ownProfile ?? ranked[selectedIndex]?.profile ?? profiles.find((p) => p.id === selectedId);
 
   const countLabel = filter === 'keepsakes'
     ? `${ranked.length} ${ranked.length === 1 ? 'keepsake' : 'keepsakes'}`
@@ -199,6 +206,10 @@ export default function Profiles() {
     const target = profiles.find((p) => p.id === id);
     if (!target) return;
     openedFromLink.current = true;
+    if (target.founder) {
+      setSelectedId(id);
+      return;
+    }
     const allowed =
       userType === 'knight' ? target.type !== 'knight' : target.type === 'knight';
     if (!allowed) return;
@@ -282,6 +293,12 @@ export default function Profiles() {
             </div>
           )}
 
+          {!loading && !error && me && !me.founder && (
+            <div className="mb-4 empty:hidden sm:mb-6">
+              <ProfileProgress profile={me} link />
+            </div>
+          )}
+
           {!loading && !error && userType && openProfile && (
             <div className={cn(!ownProfile && "pb-24 md:pb-0")}>
               {!ownProfile && (
@@ -292,14 +309,14 @@ export default function Profiles() {
                   </Button>
                 </div>
               )}
-              <ProfileView
+              {openProfile.founder ? <FounderProfile person={openProfile} /> : <ProfileView
                 key={openProfile.id}
                 profile={openProfile}
                 items={ownProfile ? [] : items}
                 courting={courtship.data?.courting.has(openProfile.id)}
                 actions={openProfile.id !== currentUserId && <ProfileActions person={openProfile} courtship={courtship} />}
-              />
-              {!ownProfile && (
+              />}
+              {!ownProfile && selectedIndex >= 0 && (
                 <div className="fixed bottom-0 left-0 right-0 z-20 flex items-center justify-center gap-4 border-t bg-white p-3 md:static md:mt-4 md:border-0 md:bg-transparent">
                   <Button
                     variant="outline"
@@ -362,6 +379,11 @@ export default function Profiles() {
               </aside>
 
               <section>
+                {founder && (
+                  <div className="mb-5">
+                    <FounderCard person={founder} onOpen={() => showProfile(founder.id)} />
+                  </div>
+                )}
                 <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2">
                   <h2 className="text-xl font-bold">{countLabel}</h2>
                   {hasNiceToHaves && ranked.length > 0 && (

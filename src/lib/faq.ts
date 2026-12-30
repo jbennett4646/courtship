@@ -42,7 +42,7 @@ export const FAQ: { question: string; answer: Answer[] }[] = [
     question: "What are pledges and favors?",
     answer: [
       { text: "In the days of tournaments, a lady might give a knight a ribbon to carry, called her favor. On Courtingly, a lady sends her favor and a knight makes his pledge. Both say the same thing: I would like to know you better." },
-      { text: "To send one, open someone's profile and tell them what drew you to them. There is room for a note of up to 500 characters, so treat it as your opening letter. They can accept or kindly decline. You can find everything you've sent and received under Messages, in Pledges and favors." },
+      { text: "Once your own profile is complete, open someone's profile and tell them what drew you to them. There is room for a note of up to 500 characters, so treat it as your opening letter. They can accept or kindly decline. You can find everything you've sent and received under Messages, in Pledges and favors." },
       { text: "You can have three waiting for an answer at a time, so each one means something. You can take one back at any time before it's answered. Once someone has kindly declined, you can't send them another." },
       { text: "A pledge or favor shows interest. It is not a promise to marry." },
     ],
@@ -97,7 +97,7 @@ export const FAQ: { question: string; answer: Answer[] }[] = [
   {
     question: "What information is required to create a profile?",
     answer: [
-      { text: "To join, we ask for your name, age, location, race, hair and eye color, church and denomination, and your height if you are a Knight or Lady. Patriarchs answer for their daughter. Everything else, such as your photo, values, skills and hopes for marriage, is optional and can be added in Settings." },
+      { text: "Just some basic information to join. You'll then need to complete your profile before other members can see it." },
     ],
   },
   {
@@ -110,7 +110,7 @@ export const FAQ: { question: string; answer: Answer[] }[] = [
   {
     question: "How can I ensure my privacy while using Courtingly?",
     answer: [
-      { text: "Your profile is shown only to signed-in members: knights can see ladies and patriarchs, while ladies and patriarchs can see knights. Beyond the basics, every question is optional, and you can change or clear your answers in Settings at any time." },
+      { text: "Your profile is shown only to signed-in members: knights can see ladies and patriarchs, while ladies and patriarchs can see knights. Nobody sees your profile until you have finished it. You can change your answers in Settings at any time. If you clear one, your profile is hidden again until you answer it." },
       { text: "Photos are a little different. Anyone who has the exact web link to a photo can open it without signing in, so choose photos you are comfortable sharing." },
     ],
   },

@@ -14,7 +14,7 @@ export type SettingsField = {
 export type SettingsSection = { id: string; name: string; fields: SettingsField[] };
 
 const text = (key: string, label: string, placeholder?: string): SettingsField => ({ key, label, kind: "text", placeholder });
-const number = (key: string, label: string): SettingsField => ({ key, label, kind: "number" });
+const number = (key: string, label: string, placeholder?: string): SettingsField => ({ key, label, kind: "number", placeholder });
 const bio = (label: string, placeholder: string): SettingsField => ({ key: "bio", label, kind: "long", placeholder });
 
 export const sectionsForProfile = (type: ProfileType): SettingsSection[] => {
@@ -139,10 +139,10 @@ export const sectionsForProfile = (type: ProfileType): SettingsSection[] => {
       fields: [
         choice("father_relationship", "Your father"),
         choice("mother_relationship", "Your mother"),
-        number("brothers_count", "Brothers"),
-        number("sisters_count", "Sisters"),
-        number("sons_count", "Sons"),
-        number("daughters_count", "Daughters"),
+        number("brothers_count", "Brothers", "0 if none"),
+        number("sisters_count", "Sisters", "0 if none"),
+        number("sons_count", "Sons", "0 if none"),
+        number("daughters_count", "Daughters", "0 if none"),
         choice("family_goals", "Family you hope for"),
         ...(lady ? [choice("daycare_preference", "Daycare")] : []),
       ],
@@ -159,6 +159,24 @@ export const sectionsForProfile = (type: ProfileType): SettingsSection[] => {
       ],
     },
   ];
+};
+
+// The founder isn't looking for a match, so there is no daughter or suitor.
+const FOUNDER_KEYS = ["first_name", "last_name", "location", "church", "denomination", "bio"];
+export const sectionsFor = (profile: any): SettingsSection[] =>
+  profile.founder
+    ? [{ id: "about", name: "About you", fields: sectionsForProfile("patriarch")[0].fields.filter((f) => FOUNDER_KEYS.includes(f.key)).map((f) => (f.key === "bio" ? bio("About you", "Who you are and why you built this") : f)) }]
+    : sectionsForProfile(profile.type);
+
+export const isBlank = (v: unknown): boolean => v === null || v === undefined || String(v).trim() === "" || (Array.isArray(v) && v.length === 0);
+
+// How far along a profile is. It stays hidden until every question is answered
+// and it has a photo. The database decides (see 20270101_founder_and_complete_profiles.sql).
+export const progressOf = (profile: any): { left: number; percent: number } => {
+  const keys = ["profile_image", ...sectionsForProfile(profile.type).flatMap((s) => s.fields.map((f) => f.key))];
+  const left = keys.filter((key) => isBlank(profile[key])).length;
+  // Never says 100% while something is missing.
+  return { left, percent: Math.min(left ? 99 : 100, Math.round(((keys.length - left) / keys.length) * 100)) };
 };
 
 // The short wording for a stored answer, for the profile preview.

@@ -160,7 +160,7 @@ export function renderNotice(n: Notice): { subject: string; html: string; text: 
     const why = REASONS[n.details.reason] ?? "Something else";
     const note = String(n.details.note ?? "");
     return {
-      subject: `Report: ${name(n.details.reported)}`,
+      subject: `Courtingly Report: ${name(n.details.reported)}`,
       html: `<p><strong>${esc(full(n.details.reporter))}</strong> reported <strong>${esc(full(n.details.reported))}</strong> on Courtingly.</p>
 <p><strong>Reason:</strong> ${esc(why)}</p>
 ${note ? `<p><strong>Details:</strong> ${esc(note).replace(/\n/g, "<br>")}</p>` : ""}

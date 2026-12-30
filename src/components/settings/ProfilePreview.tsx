@@ -10,7 +10,7 @@ export function ProfilePreview({ profile, onPhoto }: { profile: any; onPhoto: (u
     profile.church,
     shortAnswer(profile.type, "family_goals", profile.family_goals),
     profile.pets === "I don't have pets" ? "" : shortAnswer(profile.type, "pets", profile.pets),
-    ...(Array.isArray(profile.interests) ? profile.interests : []),
+    ...(Array.isArray(profile.interests) && !profile.founder ? profile.interests : []),
   ].filter((fact, i, all) => fact && all.indexOf(fact) === i);
 
   return (
@@ -24,7 +24,7 @@ export function ProfilePreview({ profile, onPhoto }: { profile: any; onPhoto: (u
           {fullName(profile)}
           {!patriarch && profile.age ? `, ${profile.age}` : ""}
         </p>
-        {patriarch && profile.age ? <p className="mt-1 text-stone-600">Daughter, {profile.age}</p> : null}
+        {patriarch && !profile.founder && profile.age ? <p className="mt-1 text-stone-600">Daughter, {profile.age}</p> : null}
         {profile.location && <p className="mt-1 text-stone-600">{profile.location}</p>}
         {profile.bio && <p className="mt-3 hidden whitespace-pre-line break-words lg:block">{profile.bio}</p>}
         {facts.length > 0 && (

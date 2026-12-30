@@ -518,7 +518,7 @@ const SECTIONS: { title: string; fields: Criterion[] }[] = [
       { key: "body_type", label: "Body type", types: KL, options: (t) => asOpts(t === "knight" ? KNIGHT_BODY_TYPES : LADY_BODY_TYPES) },
       { key: "hair_color", label: "Hair color", types: ALL, options: () => asOpts(HAIR_COLORS) },
       { key: "eye_color", label: "Eye color", types: ALL, options: () => asOpts(EYE_COLORS) },
-      { key: "distinctive_features", label: "Distinctive feature", types: KL, options: (t) => asOpts(t === "knight" ? KNIGHT_FEATURES : LADY_FEATURES) },
+      { key: "distinctive_features", label: "Distinctive feature", types: KL, options: (t) => asOpts([...(t === "knight" ? KNIGHT_FEATURES : LADY_FEATURES), "None in particular"]) },
     ],
   },
   {
@@ -574,8 +574,8 @@ const SECTIONS: { title: string; fields: Criterion[] }[] = [
   {
     title: "Family background",
     fields: [
-      { key: "father_relationship", label: "Relationship with father", types: KL, options: () => asOpts(["Good and supportive", "Difficult or distant"]) },
-      { key: "mother_relationship", label: "Relationship with mother", types: KL, options: () => asOpts(["Good and loving", "Challenging or strained"]) },
+      { key: "father_relationship", label: "Relationship with father", types: KL, options: () => asOpts(["Good and supportive", "Difficult or distant", "Not in my life, or passed away"]) },
+      { key: "mother_relationship", label: "Relationship with mother", types: KL, options: () => asOpts(["Good and loving", "Challenging or strained", "Not in my life, or passed away"]) },
       { key: "siblings", label: "Siblings", types: KL, kind: "count", counts: ["brothers_count", "sisters_count"], options: () => COUNTS },
       { key: "children", label: "Current children", types: KL, kind: "count", counts: ["sons_count", "daughters_count"], options: () => COUNTS },
       { key: "pregnancy", label: "Pregnancy history", types: ["lady"], options: () => PREGNANCY },

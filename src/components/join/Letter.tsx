@@ -286,12 +286,12 @@ function Sealed({ name, onEnter, onMore }: { name: string; onEnter: () => void; 
       <Fonts families="family=Figtree:wght@400;500;600;700&family=Kalam:wght@400" />
       <Envelope className="w-full max-w-[340px]" />
       <h1 className="mt-8 text-[34px] font-bold leading-tight lg:text-[42px]">Your letter is sealed, {name}</h1>
-      <p className="mt-3 max-w-md text-lg">Your profile is open. The more you add, the more a knight will know about you.</p>
-      <button type="button" onClick={onEnter} className="mt-10 min-h-[56px] w-full max-w-md rounded-2xl bg-rose-600 px-6 text-lg font-bold text-white hover:bg-rose-700">
-        Meet the knights
+      <p className="mt-3 max-w-md text-lg">One thing remains. Answer the rest of the questions and add a photo, and knights will be able to see you.</p>
+      <button type="button" onClick={onMore} className="mt-10 min-h-[56px] w-full max-w-md rounded-2xl bg-rose-600 px-6 text-lg font-bold text-white hover:bg-rose-700">
+        Finish my profile
       </button>
-      <button type="button" onClick={onMore} className="mt-2 min-h-[48px] px-5 text-[17px] font-semibold text-rose-800">
-        Add more to my profile
+      <button type="button" onClick={onEnter} className="mt-2 min-h-[48px] px-5 text-[17px] font-semibold text-rose-800">
+        Look around first
       </button>
     </main>
   );
