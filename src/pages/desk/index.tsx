@@ -120,7 +120,7 @@ export default function OwnerDesk() {
   };
 
   return (
-    <Desk tab={tab} title={top[tab][0]} line={top[tab][1]} problem={problem}>
+    <Desk tab={tab} title={problem ? "Owner desk" : top[tab][0]} line={problem ? "" : top[tab][1]} problem={problem}>
       {tab === "words" ? (
         <WordsTab settings={settings} />
       ) : !today || !people || !settings || !me ? (
