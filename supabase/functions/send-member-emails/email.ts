@@ -185,7 +185,7 @@ ${note ? `<p><strong>Details:</strong> ${esc(note).replace(/\n/g, "<br>")}</p>` 
     };
   }
   if (n.kind === "ledger") {
-    const couple = [plain(n.details.husband), plain(n.details.wife)].filter(Boolean).join(" and ") + ` ${plain(n.details.last_name)}`;
+    const couple = [plain(n.details.husband), plain(n.details.wife)].filter(Boolean).join(" and ");
     const link = `${SITE}/ledger-requests?request=${n.details.id}`;
     return {
       subject: `Courtingly Ledger Request: ${couple}`,

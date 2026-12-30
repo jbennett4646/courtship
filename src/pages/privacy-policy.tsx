@@ -59,7 +59,7 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
           The person reported is never told who reported them.
         </p>
         <p>
-          If you ask to join the Marriage Ledger, the names, wedding date, story, and photo you send are shown to anyone once the owner
+          If you ask to join the Marriage Ledger, the first names, wedding date, story, and photo you send are shown to anyone once the owner
           approves them. Anything else you tell us on that form is read only by the owner.
         </p>
         <p>
