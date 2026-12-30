@@ -3,10 +3,12 @@ import Link from "next/link";
 import { ArrowUp, ChevronLeft, MoreVertical } from "lucide-react";
 import { ConfirmDialog } from "@/components/courtship/ConfirmDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { ReportDialog } from "@/components/ReportDialog";
 import { CourtshipBar } from "@/components/courtship/CourtshipBar";
 import { ProfilePhoto, fullName } from "@/components/ProfilePhoto";
 import { useToast } from "@/components/ui/use-toast";
 import { announceCourtshipNews, useCourtship } from "@/hooks/useCourtship";
+import { useStanding } from "@/hooks/useStanding";
 import { markConversationRead } from "@/hooks/useUnreadCounts";
 import { dayLabel, timeLabel } from "@/lib/messageDates";
 import { titled } from "@/lib/courtship";
@@ -35,6 +37,8 @@ export function ConversationThread({
   const { toast } = useToast();
   const courtship = useCourtship();
   const [closing, setClosing] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const paused = useStanding().standing?.state === "paused";
   const closed = !!courtship.data?.closed.has(recipientId);
   const mayWrite = courtship.mayWrite(recipientId);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -170,18 +174,28 @@ export function ConversationThread({
             >
               Profile
             </Link>
-            {mayWrite && (
-              <DropdownMenu modal={false}>
-                <DropdownMenuTrigger aria-label="More choices" className="flex h-11 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
-                  <MoreVertical className="h-5 w-5" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger aria-label="More choices" className="flex h-11 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                <MoreVertical className="h-5 w-5" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onSelect={() => setReporting(true)} className="min-h-[44px] cursor-pointer px-4 text-base">
+                  Report {titled(recipient)}
+                </DropdownMenuItem>
+                {mayWrite && (
                   <DropdownMenuItem onSelect={() => setClosing(true)} className="min-h-[44px] cursor-pointer px-4 text-base">
                     Close this conversation
                   </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <ReportDialog
+              person={recipient}
+              open={reporting}
+              onClose={() => setReporting(false)}
+              messages={messages.filter((m) => m.sender_id === recipientId).slice(-20).reverse()}
+              closeConversation={mayWrite ? () => courtship.actions.close(recipientId) : undefined}
+            />
             <ConfirmDialog
               open={closing}
               title="Close this conversation?"
@@ -277,7 +291,9 @@ export function ConversationThread({
         )}
       </div>
 
-      {mayWrite || courtship.failed ? (
+      {paused ? (
+        <p className="border-t px-4 py-5 text-center text-zinc-700">You can&apos;t write while your account is paused.</p>
+      ) : mayWrite || courtship.failed ? (
         <form onSubmit={send} className="flex gap-2 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:px-6">
           <input
             value={draft}

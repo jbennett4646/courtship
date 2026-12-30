@@ -54,6 +54,11 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
           shown only to you. If you declare a courtship, signed-in members can see that you are in one, but not with whom.
         </p>
         <p>
+          If someone reports a member, the owner of Courtingly can read the report. If it came from a conversation, he can also
+          read the most recent messages between those two people, and we keep a copy of them with the report, even if one of them later leaves.
+          The person reported is never told who reported them.
+        </p>
+        <p>
           While we take all reasonable steps to safeguard your data, no online platform can guarantee absolute security. We
           encourage users to practice caution and use Courtingly responsibly.
         </p>
