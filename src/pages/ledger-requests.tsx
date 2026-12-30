@@ -149,6 +149,9 @@ export default function LedgerRequests() {
             </>
           ) : (
             <>
+              <Link href="/desk" className="-ml-1.5 inline-flex min-h-[44px] items-center gap-1 font-semibold text-rose-700">
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" /> Owner desk
+              </Link>
               <h1 className="text-3xl font-bold tracking-tight">Ledger requests</h1>
               {waiting.length > 0 ? <ul className="mt-5 space-y-3">{waiting.map(row)}</ul> : <p className={cn(CARD, "mt-5")}>Nothing is waiting for you.</p>}
               {rest.length > 0 && (<><h2 className="mt-9 text-xl font-bold">Already decided</h2><ul className="mt-3 space-y-3">{rest.map(row)}</ul></>)}

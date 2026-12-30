@@ -1,6 +1,7 @@
 import type { AppProps } from 'next/app'
 import '../styles/globals.css';
 import { Toaster } from "@/components/ui/toaster"
+import { Announcement } from "@/components/Announcement"
 import { Arrivals } from "@/components/Arrivals"
 import { StandingNotice } from "@/components/StandingNotice"
 import { useEffect, useState } from 'react';
@@ -35,11 +36,12 @@ export default function App({ Component, pageProps, router }: AppProps) {
       </Head>
       <div className="min-h-screen flex flex-col">
         <Component {...pageProps} />
-        {/* Sign-up fills the whole screen; these two pages place their own. */}
-        {!/^\/(join|faq|privacy-policy)/.test(router.pathname) && <Footer />}
+        {/* Sign-up fills the whole screen; these two pages place their own, and the desk has tabs there. */}
+        {!/^\/(join|faq|privacy-policy|desk)/.test(router.pathname) && <Footer />}
         <Toaster />
         <Arrivals />
         <StandingNotice />
+        <Announcement />
       </div>
     </>
   )

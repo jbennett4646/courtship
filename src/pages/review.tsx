@@ -90,6 +90,9 @@ export default function ReviewPage() {
             </>
           ) : (
             <>
+              <Link href="/desk" className="-ml-1.5 inline-flex min-h-[44px] items-center gap-1 font-semibold text-rose-700">
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" /> Owner desk
+              </Link>
               <h1 className="text-3xl font-bold tracking-tight">Reports</h1>
               {open.length > 0 ? <ul className="mt-5 space-y-3">{open.map(row)}</ul> : <p className={cn(CARD, "mt-5")}>Nothing is waiting for you.</p>}
               {done.length > 0 && (
