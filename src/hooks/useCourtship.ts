@@ -34,6 +34,7 @@ type Data = {
   kept: string[];
   courting: Set<string>; // everyone in a courtship, me included
   closed: Set<string>; // people I have a closed conversation with
+  resting: Set<string>; // and those I can't write to while one of us is in a courtship
 };
 
 export type CourtshipState = ReturnType<typeof useCourtship>;
@@ -49,15 +50,16 @@ export function useCourtship() {
     const { data: { session } } = await supabase.auth.getSession();
     const me = session?.user.id;
     if (!me) return;
-    const [mine, gestures, courtships, kept, courting, closed] = await Promise.all([
+    const [mine, gestures, courtships, kept, courting, closed, resting] = await Promise.all([
       supabase.from("profiles").select("type, founder, complete").eq("id", me).maybeSingle(),
       supabase.from("gestures").select("*").order("created_at", { ascending: false }),
       supabase.from("courtships").select("*").order("created_at", { ascending: false }),
       supabase.from("keepsakes").select("profile_id").order("created_at", { ascending: false }),
       supabase.rpc("courting_ids"),
       supabase.rpc("closed_ids"),
+      supabase.rpc("resting_ids"),
     ]);
-    const error = [mine, gestures, courtships, kept, courting, closed].find((r) => r.error)?.error;
+    const error = [mine, gestures, courtships, kept, courting, closed, resting].find((r) => r.error)?.error;
     if (error) {
       console.error("Error fetching courtship details:", error);
       setFailed(true);
@@ -74,6 +76,7 @@ export function useCourtship() {
       kept: (kept.data ?? []).map((k: any) => k.profile_id),
       courting: new Set((courting.data as string[] | null) ?? []),
       closed: new Set((closed.data as string[] | null) ?? []),
+      resting: new Set((resting.data as string[] | null) ?? []),
     });
   }, []);
   useReload(load);
@@ -126,8 +129,9 @@ export function useCourtship() {
   const partnerId = active && data ? (active.proposer_id === data.me ? active.partner_id : active.proposer_id) : null;
 
   // Writing opens once either person has accepted, until one of them closes it.
+  // It rests while either is in a courtship with someone else.
   const mayWrite = (id: string): boolean =>
-    !!data && !data.closed.has(id) && data.gestures.some((g) => g.status === "accepted" && (g.sender_id === id || g.recipient_id === id));
+    !!data && !data.closed.has(id) && !data.resting.has(id) && data.gestures.some((g) => g.status === "accepted" && (g.sender_id === id || g.recipient_id === id));
 
   return { data, failed, busy, actions, active, partnerId, mayWrite };
 }

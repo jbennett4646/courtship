@@ -11,7 +11,7 @@ import { announceCourtshipNews, useCourtship } from "@/hooks/useCourtship";
 import { useStanding } from "@/hooks/useStanding";
 import { markConversationRead } from "@/hooks/useUnreadCounts";
 import { dayLabel, timeLabel } from "@/lib/messageDates";
-import { titled } from "@/lib/courtship";
+import { courtingWith, titled } from "@/lib/courtship";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +41,7 @@ export function ConversationThread({
   const paused = useStanding().standing?.state === "paused";
   const closed = !!courtship.data?.closed.has(recipientId);
   const mayWrite = courtship.mayWrite(recipientId);
+  const resting = !closed && !!courtship.data?.resting.has(recipientId);
   const [messages, setMessages] = useState<Message[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [draft, setDraft] = useState("");
@@ -182,7 +183,7 @@ export function ConversationThread({
                 <DropdownMenuItem onSelect={() => setReporting(true)} className="min-h-[44px] cursor-pointer px-4 text-base">
                   Report {titled(recipient)}
                 </DropdownMenuItem>
-                {mayWrite && (
+                {(mayWrite || resting) && (
                   <DropdownMenuItem onSelect={() => setClosing(true)} className="min-h-[44px] cursor-pointer px-4 text-base">
                     Close this conversation
                   </DropdownMenuItem>
@@ -194,7 +195,7 @@ export function ConversationThread({
               open={reporting}
               onClose={() => setReporting(false)}
               messages={messages.filter((m) => m.sender_id === recipientId).slice(-20).reverse()}
-              closeConversation={mayWrite ? () => courtship.actions.close(recipientId) : undefined}
+              closeConversation={mayWrite || resting ? () => courtship.actions.close(recipientId) : undefined}
             />
             <ConfirmDialog
               open={closing}
@@ -282,7 +283,7 @@ export function ConversationThread({
               ? "Loading messages..."
               : status === "error"
               ? "This conversation couldn't load. Refresh the page to try again."
-              : closed || !courtship.data
+              : closed || resting || !courtship.data
               ? ""
               : mayWrite
               ? `Say hello${firstName ? ` to ${firstName}` : ""}.`
@@ -317,6 +318,12 @@ export function ConversationThread({
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-center text-zinc-700">
             {closed ? (
               <p className="py-2">This conversation is closed.</p>
+            ) : resting ? (
+              <p className="py-2">
+                {courtship.data.courting.has(recipientId)
+                  ? `${courtingWith(recipient)} is in a courtship now, so you can't write to each other.`
+                  : `You're in a courtship now, so you and ${titled(recipient)} can't write to each other. Your messages are still here.`}
+              </p>
             ) : (
               <Link href={`/profiles?view=${recipientId}`} className="flex min-h-[48px] items-center rounded-xl bg-rose-700 px-6 font-semibold text-white hover:bg-rose-800">
                 See {titled(recipient)}&apos;s profile

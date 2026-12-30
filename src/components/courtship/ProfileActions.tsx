@@ -41,6 +41,7 @@ export function ProfileActions({ person, courtship }: { person: any; courtship: 
     if (partnerId === person.id) return <p className="font-semibold">You are in a courtship with {courtingWith(person)}.</p>;
     if (taken) return <p className="text-stone-700">{person.type === "patriarch" ? `${who}'s daughter` : who} is in a courtship and isn&apos;t looking for anyone new.</p>;
     if (data.closed.has(person.id)) return <p className="text-stone-700">Your conversation with {who} is closed.</p>;
+    if (data.resting.has(person.id)) return <p className="text-stone-700">You are in a courtship, so you and {who} can&apos;t write to each other for now.</p>;
     if (theirs?.status === "waiting")
       return (
         <div className="rounded-2xl bg-rose-50 p-4 sm:p-5">

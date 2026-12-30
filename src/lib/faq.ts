@@ -51,7 +51,7 @@ export const FAQ: { question: string; answer: Answer[] }[] = [
     question: "When can I write to someone?",
     answer: [
       { text: "As soon as a pledge, favor, blessing or invitation is accepted. It doesn't matter which of you sent it. You'll find a button to write on their profile, and your conversation under Messages." },
-      { text: "You can keep writing even if a courtship between you ends, unless one of you closes the conversation." },
+      { text: "You can keep writing even if a courtship between you ends, unless one of you closes the conversation. While either of you is in a courtship with someone else, your conversation pauses." },
     ],
   },
   {
@@ -84,7 +84,9 @@ export const FAQ: { question: string; answer: Answer[] }[] = [
     question: "What does it mean to declare a courtship?",
     answer: [
       { text: "When you and someone else are ready to get to know only each other, you can declare a courtship from your conversation. You both have to agree." },
-      { text: "Your profiles will then say you are in a courtship, but not with whom. Neither of you will receive new pledges, favors, invitations or requests for a blessing, and any still waiting will close." },
+      { text: "Other members will no longer see either of you when they browse. Anyone who kept your profile, or has written with you, will see that you are in a courtship, but not with whom." },
+      { text: "Your other conversations pause so you can give each other your full attention. Knights can still write to fathers. Nothing is deleted, and they open again if the courtship ends." },
+      { text: "Neither of you will receive new pledges, favors, invitations or requests for a blessing, and any still waiting will close." },
       { text: "Either of you can end the courtship at any time in Settings. The other person will see that it has ended, and your messages stay." },
     ],
   },
