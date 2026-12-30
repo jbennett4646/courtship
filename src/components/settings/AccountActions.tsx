@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { authMessage, changeEmail, sendPasswordReset } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
+import { setLeaveCheck } from "@/lib/unsaved";
 import { cn } from "@/lib/utils";
 
 type Action = "email" | "password" | "delete";
@@ -43,6 +44,7 @@ export function AccountActions({ email }: { email: string }) {
       : null;
     if (!response?.ok) return "Your profile couldn't be deleted. Please try again.";
     await supabase.auth.signOut();
+    setLeaveCheck(null); // nothing left to save
     router.push("/");
     return null;
   };

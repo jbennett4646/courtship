@@ -4,8 +4,11 @@ import { supabase } from "@/lib/supabase";
 // Naming the formats also makes iPhones convert their photos to JPEG.
 const FORMATS = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
+// A handler that also saves the photo says whether that worked.
+export type PhotoHandler = (url: string) => void | Promise<boolean>;
+
 // Uploads a chosen photo and hands back its address.
-export function useImageUpload(onUploadComplete: (url: string) => void) {
+export function useImageUpload(onUploadComplete: PhotoHandler) {
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -34,8 +37,12 @@ export function useImageUpload(onUploadComplete: (url: string) => void) {
       const bucket = supabase.storage.from("profile-images");
       const { error } = await bucket.upload(path, file);
       if (error) throw error;
-      onComplete.current(bucket.getPublicUrl(path).data.publicUrl);
-      setMessage({ ok: true, text: "Photo uploaded." });
+      const saved = await onComplete.current(bucket.getPublicUrl(path).data.publicUrl);
+      setMessage(
+        saved === false
+          ? { ok: false, text: "Your photo wasn't saved. Check your connection and choose it again." }
+          : { ok: true, text: saved ? "Photo saved." : "Photo uploaded." }
+      );
     } catch (error) {
       console.error("Error uploading image:", error);
       const tooBig = /maximum allowed size|too large/i.test((error as Error)?.message ?? "");

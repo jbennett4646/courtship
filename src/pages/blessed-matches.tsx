@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import Head from "next/head";
+import Link from "next/link";
 import Header from "@/components/Header";
 import { LedgerWindow } from "@/components/LedgerWindow";
 import { Fonts } from "@/components/join/shared";
 import { COUPLES, SAMPLES } from "@/lib/couples";
+import type { OwnerPageContent } from "@/lib/ownerPages";
+import { supabase } from "@/lib/supabase";
 
 const SHARE =
   "mailto:josh@joshwbennett.com?subject=" +
@@ -27,6 +30,14 @@ export default function MarriageLedger() {
   const [couples, setCouples] = useState(COUPLES);
   const [chosen, setChosen] = useState(COUPLES.length - 1); // the newest
   const story = useRef<HTMLDivElement>(null);
+
+  // Help for couples in the Ledger. Empty for everyone but the owner until it's on.
+  const [gift, setGift] = useState<OwnerPageContent | null>(null);
+  useEffect(() => {
+    supabase.auth.getSession().then(() =>
+      supabase.rpc("owner_page", { page: "family-gift" }).then(({ data }) => setGift(data as OwnerPageContent | null))
+    );
+  }, []);
 
   useEffect(() => {
     const live = /(^|\.)courtingly\.love$/.test(window.location.hostname);
@@ -82,6 +93,16 @@ export default function MarriageLedger() {
             <p className="mt-3 text-lg">
               Or write to <span className="whitespace-nowrap">josh@joshwbennett.com</span>
             </p>
+            {gift && (
+              <section className="mx-auto mt-8 max-w-[27em] rounded-2xl border-2 border-[#ffd166] px-6 py-5 lg:mx-0">
+                {!gift.shown && <p className="mb-2 text-lg font-bold text-[#ffd166]">Draft. Only you can see this box.</p>}
+                <h2 className="text-[26px] font-bold leading-tight">{gift.title}</h2>
+                <p className="mt-1.5 text-xl leading-normal">{gift.lead}</p>
+                <Link href="/draft/family-gift" className="mt-1 inline-flex min-h-[44px] items-center text-xl font-bold text-[#ffd166] underline underline-offset-4 focus:outline-none focus-visible:ring-4 focus-visible:ring-white">
+                  How it works
+                </Link>
+              </section>
+            )}
           </div>
 
           <div ref={story} aria-live="polite" className="scroll-my-6 lg:col-start-2 lg:self-start">

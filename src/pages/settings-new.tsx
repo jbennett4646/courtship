@@ -9,6 +9,7 @@ import { FieldEditor } from '@/components/settings/FieldEditor';
 import { FounderSettings } from '@/components/settings/FounderSettings';
 import { ProfileProgress } from '@/components/ProfileProgress';
 import { ProfilePreview } from '@/components/settings/ProfilePreview';
+import { UnsavedChanges } from '@/components/settings/UnsavedChanges';
 import { toast } from '@/components/ui/use-toast';
 import { ageProblem, careerPreference, cleanProfile, countProblem } from '@/lib/profileRules';
 import { isBlank, sectionsFor } from '@/lib/settingsFields';
@@ -128,9 +129,44 @@ export default function SettingsPage() {
   const showSectionWith = (key: string) =>
     setSectionId(sections.find((s) => s.fields.some((f) => f.key === key))?.id ?? '');
 
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!dirty || saving) return;
+  // Sends these answers and says what that means for the profile.
+  const store = async (updates: any, said?: string) => {
+    const { data, error } = await supabase
+      .from('profiles')
+      .update(updates)
+      .eq('id', saved.id)
+      .select('complete')
+      .single();
+    if (error) throw error;
+    const complete = !!data?.complete;
+    // Only what was sent is saved: anything typed meanwhile stays unsaved.
+    setSaved((s: any) => ({ ...s, complete }));
+    setProfile((p: any) => ({ ...p, complete }));
+    if (profile.founder || saved.complete === complete) {
+      if (said) toast({ title: 'Saved', description: said });
+    } else if (complete) {
+      toast({ title: 'Your profile is complete', description: 'Others can see you now, and you can show interest in them.' });
+    } else {
+      toast({ title: 'Saved', description: 'Your profile is hidden until every question is answered.' });
+    }
+  };
+
+  // A photo is finished once it's chosen, so it doesn't wait for Save.
+  const savePhoto = async (url: string): Promise<boolean> => {
+    try {
+      await store({ profile_image: url });
+      setSaved((s: any) => ({ ...s, profile_image: url }));
+      put('profile_image', url);
+      return true;
+    } catch (error) {
+      console.error('Error saving photo:', error);
+      return false;
+    }
+  };
+
+  const save = async (): Promise<boolean> => {
+    if (saving) return false;
+    if (!dirty) return true;
 
     const noName = !profile.first_name?.trim() || !profile.last_name?.trim();
     const badAge = profile.founder ? null : ageProblem(profile.age);
@@ -142,31 +178,16 @@ export default function SettingsPage() {
         description: noName ? 'First and last name are required.' : badAge ?? badCount ?? '',
         variant: 'destructive',
       });
-      return;
+      return false;
     }
 
     setSaving(true);
-    const edited = profile;
+    // Send only what changed, so nothing else can be overwritten.
+    const edited = Object.fromEntries(changed.map((key) => [key, profile[key]]));
     try {
-      // Send only what changed, so nothing else can be overwritten.
-      const updates = cleanProfile(Object.fromEntries(changed.map((key) => [key, edited[key]])));
-      const { data, error } = await supabase
-        .from('profiles')
-        .update(updates)
-        .eq('id', saved.id)
-        .select('complete')
-        .single();
-      if (error) throw error;
-      const complete = !!data?.complete;
-      setSaved({ ...edited, complete });
-      setProfile((p: any) => ({ ...p, complete })); // keeps anything typed meanwhile
-      if (profile.founder || saved.complete === complete) {
-        toast({ title: 'Saved', description: 'Your profile is up to date.' });
-      } else if (complete) {
-        toast({ title: 'Your profile is complete', description: 'Others can see you now, and you can show interest in them.' });
-      } else {
-        toast({ title: 'Saved', description: 'Your profile is hidden until every question is answered.' });
-      }
+      await store(cleanProfile(edited), 'Your profile is up to date.');
+      setSaved((s: any) => ({ ...s, ...edited }));
+      return true;
     } catch (error) {
       console.error('Error updating profile:', error);
       toast({
@@ -174,6 +195,7 @@ export default function SettingsPage() {
         description: 'Check your connection and try again.',
         variant: 'destructive',
       });
+      return false;
     } finally {
       setSaving(false);
     }
@@ -186,7 +208,7 @@ export default function SettingsPage() {
       </div>
       <main className={cn('mx-auto w-full max-w-6xl flex-1 px-4 pt-5 lg:flex lg:items-start lg:gap-9 lg:px-8 lg:pt-8', dirty ? 'pb-28' : 'pb-12')}>
         <div className="lg:sticky lg:top-8 lg:w-[370px] lg:shrink-0">
-          <ProfilePreview profile={profile} onPhoto={(url) => put('profile_image', url)} />
+          <ProfilePreview profile={profile} onPhoto={savePhoto} />
         </div>
 
         <div className="mt-6 min-w-0 flex-1 lg:mt-0">
@@ -219,7 +241,7 @@ export default function SettingsPage() {
             ))}
           </nav>
 
-          <form id="profile-form" noValidate onSubmit={save} className="mt-6 grid items-start gap-5 sm:grid-cols-2">
+          <form id="profile-form" noValidate onSubmit={(e) => { e.preventDefault(); save(); }} className="mt-6 grid items-start gap-5 sm:grid-cols-2">
             {section.fields.map((field) => (
               <FieldEditor key={field.key} field={field} unanswered={!profile.founder && isBlank(profile[field.key])} value={profile[field.key]} onChange={(value) => put(field.key, value)} />
             ))}
@@ -232,6 +254,8 @@ export default function SettingsPage() {
           <AccountActions email={email} />
         </div>
       </main>
+
+      <UnsavedChanges dirty={dirty} saving={saving} onSave={save} />
 
       {dirty && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-300 bg-white pb-[env(safe-area-inset-bottom)]">

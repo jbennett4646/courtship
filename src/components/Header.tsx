@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { signOut } from '@/lib/auth';
+import { canLeave } from '@/lib/unsaved';
 import { useToast } from '@/components/ui/use-toast';
 import { GoGear, GoSignOut } from "react-icons/go";
 import { GiCrownedHeart, GiNestedHearts, GiHeartKey, GiTiedScroll } from "react-icons/gi";
@@ -40,6 +41,7 @@ const Header = () => {
   }, []);
 
   const handleSignOut = async () => {
+    if (!(await canLeave())) return;
     const { error } = await signOut();
     if (error) {
       toast({

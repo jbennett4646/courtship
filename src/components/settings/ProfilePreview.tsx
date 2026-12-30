@@ -1,9 +1,10 @@
 import { ImageUpload } from "@/components/ImageUpload";
 import { ProfilePhoto, fullName } from "@/components/ProfilePhoto";
+import type { PhotoHandler } from "@/hooks/useImageUpload";
 import { shortAnswer } from "@/lib/settingsFields";
 
 // The person's profile as they edit it.
-export function ProfilePreview({ profile, onPhoto }: { profile: any; onPhoto: (url: string) => void }) {
+export function ProfilePreview({ profile, onPhoto }: { profile: any; onPhoto: PhotoHandler }) {
   const patriarch = profile.type === "patriarch";
   const facts = [
     profile.denomination,

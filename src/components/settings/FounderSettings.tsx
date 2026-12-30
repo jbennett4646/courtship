@@ -71,10 +71,7 @@ export function FounderSettings({ userId, startHidden }: { userId: string; start
           />
         )}
       </div>
-      <div className="mt-1 flex flex-wrap gap-x-6">
-        <Link href="/founder" className={link}>See my founder page</Link>
-        <Link href="/draft/family-gift" className={link}>See the family gift draft</Link>
-      </div>
+      <Link href="/founder" className={link}>See my founder page</Link>
     </section>
   );
 }
