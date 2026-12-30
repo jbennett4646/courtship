@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const PICTURES: [Picture, string][] = [["rings", "Rings"], ["castle", "Castle"], ["heart", "Heart"], ["tree", "Tree"], ["cross", "Cross"]];
-const BLANK = { wife: "", husband: "", month: "", year: "", picture: "rings" as Picture, story: "", photo: "", wants_help: false, help_note: "" };
+const BLANK = { husband: "", wife: "", last_name: "", month: "", year: "", picture: "rings" as Picture, story: "", photo: "", wants_help: true, help_note: "" };
 
 const box = "mt-1.5 block w-full rounded-xl border-2 border-[#c9a96b] bg-white px-3.5 text-lg placeholder:text-stone-500 focus:border-rose-700 focus:outline-none";
 const label = "block text-xl font-bold";
@@ -45,7 +45,7 @@ export default function ShareStory() {
       if (e?.status === "shown") return setState("shown");
       if (e) {
         const [year, month] = e.married.split("-");
-        setForm({ wife: e.wife, husband: e.husband, month: String(Number(month)), year, picture: e.picture, story: e.story, photo: e.photo ?? "", wants_help: e.wants_help, help_note: e.help_note });
+        setForm({ husband: e.husband, wife: e.wife, last_name: e.last_name, month: String(Number(month)), year, picture: e.picture, story: e.story, photo: e.photo ?? "", wants_help: e.wants_help, help_note: e.help_note });
         setBefore(e.status);
       }
       setState("form");
@@ -57,19 +57,20 @@ export default function ShareStory() {
     if (sending) return;
     const year = Number(form.year);
     const now = new Date();
-    if (!form.wife.trim() || !form.husband.trim()) return setProblem("Please add both of your names.");
+    if (!form.husband.trim() || !form.wife.trim() || !form.last_name.trim()) return setProblem("Please add his name, her name and your last name.");
     if (!form.month || !/^\d{4}$/.test(form.year) || year < 1950 || new Date(year, Number(form.month) - 1) > now) return setProblem("Please check the month and year you married.");
     if (!form.story.trim()) return setProblem("Please tell your story.");
     if (!agreed) return setProblem("Please confirm that you both agree.");
     setSending(true);
     const { error } = await supabase.rpc("send_ledger_entry", {
-      wife: form.wife,
       husband: form.husband,
+      wife: form.wife,
+      last_name: form.last_name,
       married: `${form.year}-${form.month.padStart(2, "0")}-01`,
       picture: form.picture,
       story: form.story,
       photo: form.photo || null,
-      wants_help: form.wants_help,
+      wants_help: !!gift && form.wants_help, // only if they were asked
       help_note: form.help_note,
       agreed,
     });
@@ -119,8 +120,9 @@ export default function ShareStory() {
                 </p>
               </div>
               <div className="grid gap-5 sm:grid-cols-2">
-                <label className={label}>Wife&apos;s full name<input value={form.wife} maxLength={60} onChange={(e) => put({ wife: e.target.value })} className={cn(box, "h-[52px] font-normal")} /></label>
-                <label className={label}>Husband&apos;s full name<input value={form.husband} maxLength={60} onChange={(e) => put({ husband: e.target.value })} className={cn(box, "h-[52px] font-normal")} /></label>
+                <label className={cn(label)}>His first name<input value={form.husband} maxLength={40} onChange={(e) => put({ husband: e.target.value })} className={cn(box, "h-[52px] font-normal")} /></label>
+                <label className={cn(label)}>Her first name<input value={form.wife} maxLength={40} onChange={(e) => put({ wife: e.target.value })} className={cn(box, "h-[52px] font-normal")} /></label>
+                <label className={cn(label, "sm:col-span-2")}>Last name<input value={form.last_name} maxLength={40} onChange={(e) => put({ last_name: e.target.value })} className={cn(box, "h-[52px] font-normal")} /></label>
                 <label className={label}>
                   Month you married
                   <select value={form.month} onChange={(e) => put({ month: e.target.value })} className={cn(box, "h-[52px] font-normal")}>
@@ -140,7 +142,7 @@ export default function ShareStory() {
                   </div>
                 </div>
                 <div className="mx-auto w-full max-w-[250px]">
-                  <PanePreview couple={{ wife: form.wife.trim() || "Her name", husband: form.husband.trim() || "His name", married: "", picture: form.picture, glass: "rose", story: "" }} />
+                  <PanePreview couple={{ husband: form.husband.trim() || "His name", wife: form.wife.trim() || "Her name", last_name: form.last_name.trim() || "Last name", married: "", picture: form.picture, glass: "rose", story: "" }} />
                 </div>
               </div>
               <label className={label}>
@@ -161,7 +163,7 @@ export default function ShareStory() {
                   {!gift.shown && <p className="mb-2 font-bold text-rose-800">Draft. Only you can see this part until the gift page is on.</p>}
                   <label className="flex cursor-pointer gap-3">
                     <input type="checkbox" checked={form.wants_help} onChange={(e) => put({ wants_help: e.target.checked })} className="mt-1 h-6 w-6 shrink-0 accent-rose-700" />
-                    <span><span className="block text-xl font-bold">Consider us for the yearly gift</span><span className="block leading-snug">It helps new couples start a family. <Link href="/draft/family-gift" target="_blank" className="font-bold text-rose-800 underline underline-offset-4">How it works</Link></span></span>
+                    <span><span className="block text-xl font-bold">Consider us for the yearly gift</span><span className="block leading-snug">It helps new couples start a family. <Link href="/family-gift" target="_blank" className="font-bold text-rose-800 underline underline-offset-4">How it works</Link></span></span>
                   </label>
                   {form.wants_help && (
                     <label className="mt-4 block text-xl font-bold">

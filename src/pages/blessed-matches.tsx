@@ -4,7 +4,7 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import { LedgerWindow } from "@/components/LedgerWindow";
 import { Fonts } from "@/components/join/shared";
-import { SAMPLES, type Couple } from "@/lib/couples";
+import { SAMPLES, coupleName, type Couple } from "@/lib/couples";
 import type { OwnerPageContent } from "@/lib/ownerPages";
 import { supabase } from "@/lib/supabase";
 
@@ -87,7 +87,7 @@ export default function MarriageLedger() {
                 {!gift.shown && <p className="mb-2 text-lg font-bold text-[#ffd166]">Draft. Only you can see this box.</p>}
                 <h2 className="text-[26px] font-bold leading-tight">{gift.title}</h2>
                 <p className="mt-1.5 text-xl leading-normal">{gift.lead}</p>
-                <Link href="/draft/family-gift" className="mt-1 inline-flex min-h-[44px] items-center text-xl font-bold text-[#ffd166] underline underline-offset-4 focus:outline-none focus-visible:ring-4 focus-visible:ring-white">
+                <Link href="/family-gift" className="mt-1 inline-flex min-h-[44px] items-center text-xl font-bold text-[#ffd166] underline underline-offset-4 focus:outline-none focus-visible:ring-4 focus-visible:ring-white">
                   How it works
                 </Link>
               </section>
@@ -98,11 +98,11 @@ export default function MarriageLedger() {
             {couple && (
               <article className="mt-8 rounded-2xl bg-[#fbeed5] px-6 py-6 text-[#2a1016] sm:px-7">
                 <h2 className="break-words text-[32px] font-medium leading-tight text-[#9f1239] [font-family:'Grenze_Gotisch',Georgia,serif]">
-                  {couple.wife} &amp; {couple.husband}
+                  {coupleName(couple)}
                 </h2>
                 <p className="mt-1 text-lg">Married {couple.married}</p>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {couple.photo && <img src={couple.photo} alt={`${couple.wife} and ${couple.husband} on their wedding day`} className="mt-4 max-h-[460px] w-full rounded-xl object-cover" />}
+                {couple.photo && <img src={couple.photo} alt={`${coupleName(couple)} on their wedding day`} className="mt-4 max-h-[460px] w-full rounded-xl object-cover" />}
                 <p className="mt-3 whitespace-pre-line break-words text-[19px] leading-normal">{couple.story}</p>
               </article>
             )}

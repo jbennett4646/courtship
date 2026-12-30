@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { HEART } from "@/components/join/shared";
-import type { Couple, Glass, Picture } from "@/lib/couples";
+import { coupleName, type Couple, type Glass, type Picture } from "@/lib/couples";
 
 // Drawing sizes. The arched top is fixed, and rows are added as couples join.
 const W = 560;
@@ -84,9 +84,9 @@ function Pane({ id, x, y, couple, next }: { id: string; x: number; y: number; co
       />
       <path d={paper} fill={couple ? "#fff6e0" : "#2e1a26"} stroke={LEAD} strokeWidth="4.5" />
       {couple && (
-        <g fill="#2a1016" fontSize={nameSize(couple.wife, `& ${couple.husband}`)} {...gothic}>
-          <text x={middle} y={scroll + 29}>{couple.wife}</text>
-          <text x={middle} y={scroll + 58}>&amp; {couple.husband}</text>
+        <g fill="#2a1016" fontSize={nameSize(`${couple.husband} & ${couple.wife}`, couple.last_name)} {...gothic}>
+          <text x={middle} y={scroll + 29}>{couple.husband} &amp; {couple.wife}</text>
+          <text x={middle} y={scroll + 58}>{couple.last_name}</text>
         </g>
       )}
       {next && (
@@ -159,7 +159,7 @@ export function LedgerWindow({ couples, chosen, onChoose }: { couples: Couple[];
         )}
       </svg>
       {couples.map((c, i) => (
-        <button key={i} type="button" aria-pressed={i === chosen} aria-label={`Read the story of ${c.wife} and ${c.husband}`} onClick={() => onChoose(i)} className={ring} style={over(i)} />
+        <button key={i} type="button" aria-pressed={i === chosen} aria-label={`Read the story of ${coupleName(c)}`} onClick={() => onChoose(i)} className={ring} style={over(i)} />
       ))}
       <Link href="/marriage-ledger/share" aria-label="Your names here: share your story" className={ring} style={over(couples.length)} />
     </div>

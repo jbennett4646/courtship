@@ -8,7 +8,7 @@ import { PanePreview } from "@/components/LedgerWindow";
 import { Fonts } from "@/components/join/shared";
 import { primary, quiet } from "@/components/courtship/parts";
 import { toast } from "@/components/ui/use-toast";
-import type { Couple } from "@/lib/couples";
+import { coupleName, type Couple } from "@/lib/couples";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
@@ -68,7 +68,7 @@ export default function LedgerRequests() {
   const row = (e: Entry) => (
     <li key={e.id}>
       <Link href={`/ledger-requests?request=${e.id}`} className={cn(CARD, "block !p-4 hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-rose-500")}>
-        <span className="block break-words text-lg font-bold leading-snug">{e.wife} and {e.husband}</span>
+        <span className="block break-words text-lg font-bold leading-snug">{coupleName(e)}</span>
         <span className="block text-stone-600">Sent {sent(e.created_at)}{e.status !== "waiting" && ` • ${STATUS[e.status]}`}</span>
       </Link>
     </li>
@@ -106,7 +106,7 @@ export default function LedgerRequests() {
               {!entry ? <p className="py-12 text-center">That request can&apos;t be found.</p> : (
                 <div className="space-y-4">
                   <div>
-                    <h1 className="text-balance break-words text-3xl font-bold tracking-tight">{entry.wife} and {entry.husband}</h1>
+                    <h1 className="text-balance break-words text-3xl font-bold tracking-tight">{coupleName(entry)}</h1>
                     <p className="mt-1.5 text-stone-600">{STATUS[entry.status]} • Sent {sent(entry.created_at)}</p>
                   </div>
                   <section className={CARD}>
