@@ -13,7 +13,7 @@ import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
 type Person = {
-  id: string; email: string; created_at: string; confirmed: boolean; type: "knight" | "lady" | "patriarch" | null;
+  id: string; email: string; created_at: string; last_seen: string | null; confirmed: boolean; type: "knight" | "lady" | "patriarch" | null;
   first_name: string | null; last_name: string | null; complete: boolean; percent: number; state: "good" | "paused" | "banned"; owner: boolean;
 };
 type Today = {
@@ -24,7 +24,12 @@ type Today = {
 };
 type Settings = { hidden: boolean; founder: boolean; gift: boolean; joins: boolean; words: string; announce: boolean };
 
-const day = (d: string) => new Date(d).toLocaleDateString("en-US", { month: "long", day: "numeric" });
+const day = (d: string) => new Date(d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: new Date(d).getFullYear() === new Date().getFullYear() ? undefined : "numeric" });
+// "today at 8:37 AM", "yesterday at 9:10 PM", "December 3"
+const seen = (d: string) => {
+  const ago = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86400000);
+  return ago > 1 ? day(d) : `${ago === 1 ? "yesterday" : "today"} at ${new Date(d).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
+};
 const H2 = ({ children, className }: { children: React.ReactNode; className?: string }) => <h2 className={cn("mb-3 text-[23px] font-bold tracking-tight", className)}>{children}</h2>;
 const greeting = () => {
   const h = new Date().getHours();
@@ -250,6 +255,7 @@ function PeopleTab({ people, ask, act, askDelete }: { people: Person[]; ask: Ask
                 <p className="text-stone-600">
                   {p.type && `${p.type[0].toUpperCase()}${p.type.slice(1)} • Profile ${p.percent}% complete • `}Joined {day(p.created_at)}
                 </p>
+                <p className="text-stone-600">{p.last_seen ? `Last seen ${seen(p.last_seen)}` : "Never signed in"}</p>
                 {!p.owner && (
                   <div className="mt-3 flex flex-wrap gap-2.5">
                     {p.complete && p.state === "good" && <Link href={`/profiles?view=${p.id}`} className={plain}>See profile</Link>}

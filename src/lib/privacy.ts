@@ -27,7 +27,7 @@ Your profile is shown only to signed-in members and the owner of Courtingly. Pho
 
 Pledges, favors, invitations and requests for a blessing are shown only to you and the person you send them to. Your keepsakes are shown only to you. If you declare a courtship, signed-in members can see that you are in one, but not with whom.
 
-The owner of Courtingly can see each member's name, email, and how much of their profile is finished, so he can look after the site. He can't open your messages, except as described below.
+The owner of Courtingly can see each member's name, email, how much of their profile is finished, and when they were last here, so he can look after the site. He can't open your messages, except as described below.
 
 If someone reports a member, the owner of Courtingly can read the report. If it came from a conversation, he can also read the most recent messages between those two people, and we keep a copy of them with the report, even if one of them later leaves. The person reported is never told who reported them.
 
