@@ -6,6 +6,7 @@ import { CARD, Confirm, Desk, TABS, plain, red, type Question, type Tab } from "
 import { toast } from "@/components/ui/use-toast";
 import { coupleName } from "@/lib/couples";
 import { titled } from "@/lib/courtship";
+import { deleteAccount } from "@/lib/deleteAccount";
 import { PAGES_CHANGED } from "@/lib/ownerPages";
 import { PAGES } from "@/lib/pageWords";
 import { reasonName } from "@/lib/reports";
@@ -35,16 +36,6 @@ const greeting = () => {
   const h = new Date().getHours();
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 };
-
-async function deleteMember(id: string): Promise<boolean> {
-  const { data: { session } } = await supabase.auth.getSession();
-  const res = await fetch("/api/delete-member", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token}` },
-    body: JSON.stringify({ id }),
-  }).catch(() => null);
-  return !!res?.ok;
-}
 
 // The owner's desk. The database refuses everyone else.
 export default function OwnerDesk() {
@@ -113,7 +104,7 @@ export default function OwnerDesk() {
       title: `Delete ${who}?`,
       text: spam ? "This removes the sign-up. If it was a real person, they can sign up again." : "This removes their profile, photos and sign-in for good, and can't be undone. Messages they sent stay with the people they wrote to.",
       yes: "Delete",
-      run: () => act(async () => ({ error: (await deleteMember(id)) ? null : { message: "Not deleted" } }), "Deleted"),
+      run: () => act(async () => ({ error: (await deleteAccount(id)) ? null : { message: "Not deleted" } }), "Deleted"),
     });
 
   const waiting = today ? today.ledger.length + today.reports.length + today.signups.length : 0;
@@ -128,10 +119,10 @@ export default function OwnerDesk() {
     <Desk tab={tab} title={problem ? "Owner desk" : top[tab][0]} line={problem ? "" : top[tab][1]} problem={problem}>
       {tab === "words" ? (
         <WordsTab settings={settings} />
-      ) : !today || !people || !settings || !me ? (
-        <p className="py-14 text-center text-stone-600">Loading...</p>
-      ) : tab === "today" ? (
+      ) : tab === "today" && today ? (
         <TodayTab today={today} busy={busy} ask={setQuestion} act={act} askDelete={askDelete} />
+      ) : tab === "today" || !people || !settings || !me ? (
+        <p className="py-14 text-center text-stone-600">Loading...</p>
       ) : tab === "people" ? (
         <PeopleTab people={people} ask={setQuestion} act={act} askDelete={askDelete} />
       ) : (
