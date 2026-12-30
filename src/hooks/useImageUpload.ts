@@ -8,7 +8,7 @@ const FORMATS = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 export type PhotoHandler = (url: string) => void | Promise<boolean>;
 
 // Uploads a chosen photo and hands back its address.
-export function useImageUpload(onUploadComplete: PhotoHandler) {
+export function useImageUpload(onUploadComplete: PhotoHandler, folder?: string) {
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -33,7 +33,7 @@ export function useImageUpload(onUploadComplete: PhotoHandler) {
       // Each member's photos share a folder, so deleting the account can remove them.
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) throw new Error("Not signed in");
-      const path = `${session.user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${file.type.split("/")[1]}`;
+      const path = `${folder ?? session.user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${file.type.split("/")[1]}`;
       const bucket = supabase.storage.from("profile-images");
       const { error } = await bucket.upload(path, file);
       if (error) throw error;

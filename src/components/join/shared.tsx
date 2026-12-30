@@ -19,8 +19,8 @@ export const BackButton = ({ onClick, label, className }: { onClick: () => void;
 );
 
 // A photo frame that opens the photo picker. `children` shows while it's empty.
-export function PhotoFrame({ value, onChange, className, children }: { value?: string; onChange: (url: string) => void; className?: string; children: React.ReactNode }) {
-  const { uploading, message, input } = useImageUpload(onChange);
+export function PhotoFrame({ value, onChange, folder, className, children }: { value?: string; folder?: string; onChange: (url: string) => void; className?: string; children: React.ReactNode }) {
+  const { uploading, message, input } = useImageUpload(onChange, folder);
   return (
     <div className="flex flex-col items-center gap-3">
       <label className={cn("relative block cursor-pointer overflow-hidden focus-within:ring-4 focus-within:ring-stone-900", className)}>

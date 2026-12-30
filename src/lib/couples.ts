@@ -1,5 +1,5 @@
 // Couples in the Marriage Ledger, oldest first. Each lights one pane of the
-// window. Only add a couple once both have agreed to have their names shown.
+// window. They ask to join at /marriage-ledger/share and the owner approves them.
 
 export type Picture = "rings" | "castle" | "heart" | "tree" | "cross";
 export type Glass = "rose" | "blue" | "gold" | "green";
@@ -11,9 +11,8 @@ export type Couple = {
   picture: Picture;
   glass: Glass;
   story: string; // a blank line starts a new paragraph
+  photo?: string | null;
 };
-
-export const COUPLES: Couple[] = [];
 
 // Made-up couples for looking at the page. Shown only at
 // /marriage-ledger?sample, and never on courtingly.love.

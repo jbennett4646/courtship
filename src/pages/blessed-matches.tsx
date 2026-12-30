@@ -4,31 +4,13 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import { LedgerWindow } from "@/components/LedgerWindow";
 import { Fonts } from "@/components/join/shared";
-import { COUPLES, SAMPLES } from "@/lib/couples";
+import { SAMPLES, type Couple } from "@/lib/couples";
 import type { OwnerPageContent } from "@/lib/ownerPages";
 import { supabase } from "@/lib/supabase";
 
-const SHARE =
-  "mailto:josh@joshwbennett.com?subject=" +
-  encodeURIComponent("Our Courtingly Marriage Story") +
-  "&body=" +
-  encodeURIComponent(
-    [
-      "Wife's full name (with maiden name if you like):",
-      "Husband's full name:",
-      "Month and year you married:",
-      "Picture for your pane (rings, castle, heart, tree or cross):",
-      "",
-      "Our story:",
-      "",
-      "",
-      "We both agree to have our names and story shown on Courtingly's Marriage Ledger page, which anyone can see. (yes or no):",
-    ].join("\n")
-  );
-
 export default function MarriageLedger() {
-  const [couples, setCouples] = useState(COUPLES);
-  const [chosen, setChosen] = useState(COUPLES.length - 1); // the newest
+  const [couples, setCouples] = useState<Couple[]>([]);
+  const [chosen, setChosen] = useState(-1);
   const story = useRef<HTMLDivElement>(null);
 
   // Help for couples in the Ledger. Empty for everyone but the owner until it's on.
@@ -41,9 +23,16 @@ export default function MarriageLedger() {
 
   useEffect(() => {
     const live = /(^|\.)courtingly\.love$/.test(window.location.hostname);
-    if (live || !new URLSearchParams(window.location.search).has("sample")) return;
-    setCouples(SAMPLES);
-    setChosen(0);
+    if (!live && new URLSearchParams(window.location.search).has("sample")) {
+      setCouples(SAMPLES);
+      setChosen(0);
+      return;
+    }
+    supabase.rpc("ledger_couples").then(({ data }) => {
+      const found = (data as Couple[] | null) ?? [];
+      setCouples(found);
+      setChosen(found.length - 1); // the newest
+    });
   }, []);
 
   const choose = (i: number) => {
@@ -75,7 +64,7 @@ export default function MarriageLedger() {
           </div>
 
           <div className="mx-auto mt-7 w-full max-w-[460px] lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:max-w-none lg:self-center">
-            <LedgerWindow couples={couples} chosen={chosen} onChoose={choose} shareHref={SHARE} />
+            <LedgerWindow couples={couples} chosen={chosen} onChoose={choose} />
           </div>
 
           <div className="mt-8 text-center lg:col-start-2 lg:mt-4 lg:text-left">
@@ -84,12 +73,12 @@ export default function MarriageLedger() {
                 ? "Tap a lit pane to read their story. If you met your husband or wife on Courtingly, we would love to add yours."
                 : "Did you meet your husband or wife on Courtingly? Be the first to light a pane, and tell others how God brought you together."}
             </p>
-            <a
-              href={SHARE}
+            <Link
+              href="/marriage-ledger/share"
               className="mt-6 inline-flex min-h-[56px] items-center justify-center rounded-xl bg-[#ffd166] px-8 text-[21px] font-bold text-[#2a1016] hover:bg-[#ffdc8a] focus:outline-none focus-visible:ring-4 focus-visible:ring-white"
             >
               Light your pane
-            </a>
+            </Link>
             <p className="mt-3 text-lg">
               Or write to <span className="whitespace-nowrap">josh@joshwbennett.com</span>
             </p>
@@ -112,6 +101,8 @@ export default function MarriageLedger() {
                   {couple.wife} &amp; {couple.husband}
                 </h2>
                 <p className="mt-1 text-lg">Married {couple.married}</p>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {couple.photo && <img src={couple.photo} alt={`${couple.wife} and ${couple.husband} on their wedding day`} className="mt-4 max-h-[460px] w-full rounded-xl object-cover" />}
                 <p className="mt-3 whitespace-pre-line break-words text-[19px] leading-normal">{couple.story}</p>
               </article>
             )}

@@ -59,6 +59,10 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
           The person reported is never told who reported them.
         </p>
         <p>
+          If you ask to join the Marriage Ledger, the names, wedding date, story, and photo you send are shown to anyone once the owner
+          approves them. Anything else you tell us on that form is read only by the owner.
+        </p>
+        <p>
           While we take all reasonable steps to safeguard your data, no online platform can guarantee absolute security. We
           encourage users to practice caution and use Courtingly responsibly.
         </p>
@@ -85,7 +89,7 @@ const SECTIONS: { id: string; title: string; body: React.ReactNode }[] = [
           <>
             <strong>Deleting Your Account:</strong> If you choose to leave Courtingly, you can delete your account in
             Settings. Your profile, photos, sign-in, pledges, favors, keepsakes, and courtships will be removed from our systems. Messages you have already sent
-            stay with the people you sent them to.
+            stay with the people you sent them to. A story you shared in the Marriage Ledger stays until you ask us to take it down.
           </>,
         ]}
       />
