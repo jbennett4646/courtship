@@ -7,6 +7,11 @@ const nextConfig = {
   images: {
     domains: ['images.unsplash.com']
   },
+  // The founder's page is for visitors, not for search engines.
+  async headers() {
+    const headers = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
+    return [{ source: '/founder', headers }];
+  },
   async rewrites() {
     return [
       {

@@ -132,14 +132,14 @@ export const FAQ: { question: string; answer: Answer[] }[] = [
   {
     question: "Can I delete my account if I no longer need it?",
     answer: [
-      { text: "Yes, you can delete your account at any time in Settings. Your profile, photos, sign-in, pledges, favors, keepsakes and courtships are removed for good. Messages you have already sent stay with the people you sent them to." },
-      { text: "If you are engaged or married, we would love to add your names to the Courtingly Marriage Ledger as a record of the faithful who seek to restore Christendom through marriage!" },
+      { text: "Yes, you can delete your account at any time in Settings. Your profile, photos, sign-in, pledges, favors, keepsakes and courtships are removed for good. Messages you have already sent stay with the people you sent them to. If you're in the Marriage Ledger, your pane stays unless you ask us to take it down." },
+      { text: "If you are married, we would love to add your names to the Courtingly Marriage Ledger as a record of the faithful who seek to restore Christendom through marriage!" },
     ],
   },
   {
     question: "Can I share my courtship or marriage story?",
     answer: [
-      { text: "Absolutely! We love celebrating Christian marriages! You can send us your story from the Marriage Ledger page to encourage others on their journey." },
+      { text: "Absolutely! We love celebrating Christian marriages! Sign in, open the Marriage Ledger and choose Light your pane. Tell us your names, when you married and your story, and add a wedding photo if you like. We read each one before it appears, and we'll email you when yours does." },
     ],
   },
   {

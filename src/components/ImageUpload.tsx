@@ -1,8 +1,8 @@
 import { Input } from "@/components/ui/input"
-import { useImageUpload } from "@/hooks/useImageUpload"
+import { useImageUpload, type PhotoHandler } from "@/hooks/useImageUpload"
 
 interface ImageUploadProps {
-  onUploadComplete: (url: string) => void;
+  onUploadComplete: PhotoHandler;
   buttonLabel?: string; // shows one button instead of the browser's file box
 }
 

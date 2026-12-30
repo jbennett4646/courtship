@@ -151,6 +151,21 @@ const DECISIONS: Record<string, { title: string; text: string; note: string }> =
   },
 };
 
+const LEDGER: Record<string, { title: string; text: string; button: string; path: string }> = {
+  ledger_shown: {
+    title: "Your pane is lit",
+    text: "Your names and story are now in the Marriage Ledger for everyone to see. Congratulations, and God bless your marriage.",
+    button: "See your pane",
+    path: "/marriage-ledger",
+  },
+  ledger_declined: {
+    title: "About your Ledger request",
+    text: `We couldn't add your story to the Marriage Ledger as it is. Reply to this email or write to ${CONTACT} and we'll help. You can also change it and send it again.`,
+    button: "Open your request",
+    path: "/marriage-ledger/share",
+  },
+};
+
 export function renderNotice(n: Notice): { subject: string; html: string; text: string } {
   if (n.kind === "report") {
     // To the owner: plain on purpose, like the sign-up alert.
@@ -167,6 +182,24 @@ ${note ? `<p><strong>Details:</strong> ${esc(note).replace(/\n/g, "<br>")}</p>` 
 <p><a href="${link}">Review this report</a></p>
 <p>Nothing happens to them until you decide.</p>`,
       text: [`${full(n.details.reporter)} reported ${full(n.details.reported)} on Courtingly.`, `Reason: ${why}`, note && `Details: ${note}`, `Review this report: ${link}`, "Nothing happens to them until you decide."].filter(Boolean).join("\n\n"),
+    };
+  }
+  if (n.kind === "ledger") {
+    const couple = [plain(n.details.husband), plain(n.details.wife)].filter(Boolean).join(" and ") + ` ${plain(n.details.last_name)}`;
+    const link = `${SITE}/ledger-requests?request=${n.details.id}`;
+    return {
+      subject: `Courtingly Ledger Request: ${couple}`,
+      html: `<p><strong>${esc(couple)}</strong> would like to join the Marriage Ledger.</p>\n<p><a href="${link}">Read their request</a></p>\n<p>It won't show until you add it.</p>`,
+      text: [`${couple} would like to join the Marriage Ledger.`, `Read their request: ${link}`, "It won't show until you add it."].join("\n\n"),
+    };
+  }
+  const pane = LEDGER[n.kind];
+  if (pane) {
+    const link = SITE + pane.path;
+    return {
+      subject: pane.title,
+      html: letter({ title: pane.title, text: pane.text, button: pane.button, link, foot: "This email is about your Marriage Ledger request." }),
+      text: [pane.title, pane.text, `${pane.button}: ${link}`].join("\n\n"),
     };
   }
   const d = DECISIONS[n.kind];

@@ -1,5 +1,6 @@
+import Link from "next/link";
 import { HEART } from "@/components/join/shared";
-import type { Couple, Glass, Picture } from "@/lib/couples";
+import { coupleName, type Couple, type Glass, type Picture } from "@/lib/couples";
 
 // Drawing sizes. The arched top is fixed, and rows are added as couples join.
 const W = 560;
@@ -83,9 +84,9 @@ function Pane({ id, x, y, couple, next }: { id: string; x: number; y: number; co
       />
       <path d={paper} fill={couple ? "#fff6e0" : "#2e1a26"} stroke={LEAD} strokeWidth="4.5" />
       {couple && (
-        <g fill="#2a1016" fontSize={nameSize(couple.wife, `& ${couple.husband}`)} {...gothic}>
-          <text x={middle} y={scroll + 29}>{couple.wife}</text>
-          <text x={middle} y={scroll + 58}>&amp; {couple.husband}</text>
+        <g fill="#2a1016" fontSize={nameSize(`${couple.husband} & ${couple.wife}`, couple.last_name)} {...gothic}>
+          <text x={middle} y={scroll + 29}>{couple.husband} &amp; {couple.wife}</text>
+          <text x={middle} y={scroll + 58}>{couple.last_name}</text>
         </g>
       )}
       {next && (
@@ -106,8 +107,18 @@ const ROSE = ["#e11d48", "#ffd166", "#1d4ed8", "#ffd166", "#e11d48", "#ffd166", 
   return { fill, d: `M280 186L${at(i * 45 - 22.5)}A88 88 0 0 1 ${at(i * 45 + 22.5)}Z` };
 });
 
+// One pane on its own, for seeing yours before you send it.
+export function PanePreview({ couple }: { couple: Couple }) {
+  return (
+    <svg viewBox={`-5 -5 ${PANE_W + 10} ${PANE_H + 10}`} className="block h-auto w-full" aria-hidden="true">
+      <Pane id="ledger-preview" x={0} y={0} couple={couple} next={false} />
+      <path d={`M0 0h${PANE_W}v${PANE_H}h${-PANE_W}Z`} fill="none" stroke={LEAD} strokeWidth="8" />
+    </svg>
+  );
+}
+
 // The window. Panes fill from the bottom, the first couple at the lower left.
-export function LedgerWindow({ couples, chosen, onChoose, shareHref }: { couples: Couple[]; chosen: number; onChoose: (i: number) => void; shareHref: string }) {
+export function LedgerWindow({ couples, chosen, onChoose }: { couples: Couple[]; chosen: number; onChoose: (i: number) => void }) {
   // Always a free pane for the next couple, and never fewer than three rows.
   const rows = Math.max(3, Math.ceil((couples.length + 1) / 2));
   const bottom = TOP + rows * PANE_H;
@@ -148,9 +159,9 @@ export function LedgerWindow({ couples, chosen, onChoose, shareHref }: { couples
         )}
       </svg>
       {couples.map((c, i) => (
-        <button key={i} type="button" aria-pressed={i === chosen} aria-label={`Read the story of ${c.wife} and ${c.husband}`} onClick={() => onChoose(i)} className={ring} style={over(i)} />
+        <button key={i} type="button" aria-pressed={i === chosen} aria-label={`Read the story of ${coupleName(c)}`} onClick={() => onChoose(i)} className={ring} style={over(i)} />
       ))}
-      <a href={shareHref} aria-label="Your names here: share your story" className={ring} style={over(couples.length)} />
+      <Link href="/marriage-ledger/share" aria-label="Your names here: share your story" className={ring} style={over(couples.length)} />
     </div>
   );
 }

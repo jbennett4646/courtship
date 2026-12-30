@@ -1,38 +1,38 @@
 import { useEffect, useRef, useState } from "react";
 import Head from "next/head";
+import Link from "next/link";
 import Header from "@/components/Header";
 import { LedgerWindow } from "@/components/LedgerWindow";
 import { Fonts } from "@/components/join/shared";
-import { COUPLES, SAMPLES } from "@/lib/couples";
-
-const SHARE =
-  "mailto:josh@joshwbennett.com?subject=" +
-  encodeURIComponent("Our Courtingly Marriage Story") +
-  "&body=" +
-  encodeURIComponent(
-    [
-      "Wife's full name (with maiden name if you like):",
-      "Husband's full name:",
-      "Month and year you married:",
-      "Picture for your pane (rings, castle, heart, tree or cross):",
-      "",
-      "Our story:",
-      "",
-      "",
-      "We both agree to have our names and story shown on Courtingly's Marriage Ledger page, which anyone can see. (yes or no):",
-    ].join("\n")
-  );
+import { SAMPLES, coupleName, type Couple } from "@/lib/couples";
+import type { OwnerPageContent } from "@/lib/ownerPages";
+import { supabase } from "@/lib/supabase";
 
 export default function MarriageLedger() {
-  const [couples, setCouples] = useState(COUPLES);
-  const [chosen, setChosen] = useState(COUPLES.length - 1); // the newest
+  const [couples, setCouples] = useState<Couple[]>([]);
+  const [chosen, setChosen] = useState(-1);
   const story = useRef<HTMLDivElement>(null);
+
+  // Help for couples in the Ledger. Empty for everyone but the owner until it's on.
+  const [gift, setGift] = useState<OwnerPageContent | null>(null);
+  useEffect(() => {
+    supabase.auth.getSession().then(() =>
+      supabase.rpc("owner_page", { page: "family-gift" }).then(({ data }) => setGift(data as OwnerPageContent | null))
+    );
+  }, []);
 
   useEffect(() => {
     const live = /(^|\.)courtingly\.love$/.test(window.location.hostname);
-    if (live || !new URLSearchParams(window.location.search).has("sample")) return;
-    setCouples(SAMPLES);
-    setChosen(0);
+    if (!live && new URLSearchParams(window.location.search).has("sample")) {
+      setCouples(SAMPLES);
+      setChosen(0);
+      return;
+    }
+    supabase.rpc("ledger_couples").then(({ data }) => {
+      const found = (data as Couple[] | null) ?? [];
+      setCouples(found);
+      setChosen(found.length - 1); // the newest
+    });
   }, []);
 
   const choose = (i: number) => {
@@ -64,7 +64,7 @@ export default function MarriageLedger() {
           </div>
 
           <div className="mx-auto mt-7 w-full max-w-[460px] lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:max-w-none lg:self-center">
-            <LedgerWindow couples={couples} chosen={chosen} onChoose={choose} shareHref={SHARE} />
+            <LedgerWindow couples={couples} chosen={chosen} onChoose={choose} />
           </div>
 
           <div className="mt-8 text-center lg:col-start-2 lg:mt-4 lg:text-left">
@@ -73,24 +73,36 @@ export default function MarriageLedger() {
                 ? "Tap a lit pane to read their story. If you met your husband or wife on Courtingly, we would love to add yours."
                 : "Did you meet your husband or wife on Courtingly? Be the first to light a pane, and tell others how God brought you together."}
             </p>
-            <a
-              href={SHARE}
+            <Link
+              href="/marriage-ledger/share"
               className="mt-6 inline-flex min-h-[56px] items-center justify-center rounded-xl bg-[#ffd166] px-8 text-[21px] font-bold text-[#2a1016] hover:bg-[#ffdc8a] focus:outline-none focus-visible:ring-4 focus-visible:ring-white"
             >
               Light your pane
-            </a>
+            </Link>
             <p className="mt-3 text-lg">
               Or write to <span className="whitespace-nowrap">josh@joshwbennett.com</span>
             </p>
+            {gift && (
+              <section className="mx-auto mt-8 max-w-[27em] rounded-2xl border-2 border-[#ffd166] px-6 py-5 lg:mx-0">
+                {!gift.shown && <p className="mb-2 text-lg font-bold text-[#ffd166]">Draft. Only you can see this box.</p>}
+                <h2 className="text-[26px] font-bold leading-tight">{gift.title}</h2>
+                <p className="mt-1.5 text-xl leading-normal">{gift.lead}</p>
+                <Link href="/family-gift" className="mt-1 inline-flex min-h-[44px] items-center text-xl font-bold text-[#ffd166] underline underline-offset-4 focus:outline-none focus-visible:ring-4 focus-visible:ring-white">
+                  How it works
+                </Link>
+              </section>
+            )}
           </div>
 
           <div ref={story} aria-live="polite" className="scroll-my-6 lg:col-start-2 lg:self-start">
             {couple && (
               <article className="mt-8 rounded-2xl bg-[#fbeed5] px-6 py-6 text-[#2a1016] sm:px-7">
                 <h2 className="break-words text-[32px] font-medium leading-tight text-[#9f1239] [font-family:'Grenze_Gotisch',Georgia,serif]">
-                  {couple.wife} &amp; {couple.husband}
+                  {coupleName(couple)}
                 </h2>
                 <p className="mt-1 text-lg">Married {couple.married}</p>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {couple.photo && <img src={couple.photo} alt={`${coupleName(couple)} on their wedding day`} className="mt-4 max-h-[460px] w-full rounded-xl object-cover" />}
                 <p className="mt-3 whitespace-pre-line break-words text-[19px] leading-normal">{couple.story}</p>
               </article>
             )}
