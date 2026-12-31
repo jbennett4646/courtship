@@ -8,7 +8,7 @@ import { signOut } from '@/lib/auth';
 import { canLeave } from '@/lib/unsaved';
 import { useToast } from '@/components/ui/use-toast';
 import { GoGear, GoSignOut } from "react-icons/go";
-import { GiCrownedHeart, GiNestedHearts, GiHeartKey, GiTiedScroll } from "react-icons/gi";
+import { GiCrownedHeart, GiNestedHearts, GiHeartKey, GiPresent, GiTiedScroll } from "react-icons/gi";
 import { cn } from '@/lib/utils';
 import { SealCount } from '@/components/WaxSeal';
 import { useShownPages } from '@/hooks/useShownPages';
@@ -61,19 +61,19 @@ const Header = () => {
       <Button
         variant="ghost"
         className={cn(
-          "flex flex-col items-center gap-1 h-auto py-2 px-1.5 sm:px-3",
+          "flex flex-col items-center gap-1 h-auto py-2 px-1.5 max-[389px]:px-0.5 md:px-3",
           "hover:bg-accent hover:text-accent-foreground",
-          "sm:flex-row sm:gap-2"
+          "md:flex-row md:gap-2"
         )}
         onClick={onClick}
       >
-        <span className={cn("relative", badge > 0 && "sm:mr-3.5")}>
+        <span className={cn("relative", badge > 0 && "md:mr-3.5")}>
           <Icon className="h-5 w-5 text-rose-500" />
           {badge > 0 && (
             <SealCount count={badge} className="absolute -right-[17px] -top-[15px] h-[29px] w-[29px]" />
           )}
         </span>
-        <span className="text-xs sm:text-sm">{label}</span>
+        <span className="text-xs md:text-sm">{label}</span>
       </Button>
     );
 
@@ -99,6 +99,7 @@ const Header = () => {
           {isLoggedIn ? (
             <>
               <NavButton href="/profiles" icon={GiHeartKey} label="Browse" />
+              {giving && <NavButton href="/give" icon={GiPresent} label="Give" />}
               <NavButton 
                 href="/settings"
                 icon={GoGear}
@@ -109,7 +110,8 @@ const Header = () => {
           ) : (
             <>
               {giving && !isAuthPage && (
-                <Link href="/give" aria-current={router.pathname === '/give' ? 'page' : undefined} className="inline-flex h-10 items-center rounded-md border border-rose-600 px-4 text-sm font-medium text-rose-700 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                <Link href="/give" aria-current={router.pathname === '/give' ? 'page' : undefined} className="inline-flex h-10 items-center gap-2 rounded-md border border-rose-600 px-3 sm:px-4 text-sm font-medium text-rose-700 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                  <GiPresent aria-hidden className="h-5 w-5 text-rose-500" />
                   Give
                 </Link>
               )}
